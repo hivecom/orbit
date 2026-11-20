@@ -6,6 +6,39 @@ import ChatExternalLink from "../components/shared/chat/ChatExternalLink.vue"
 export const ALLOWED_TAGS = ["a", "b", "blockquote", "br", "code", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "i", "img", "li", "ol", "p", "pre", "strong", "sub", "sup", "table", "tbody", "td", "tfoot", "th", "thead", "tr", "ul"]
 export const ALLOWED_ATTR = ["href", "title", "colspan", "rowspan", "dir", "class"]
 
+type Child = VNode | string
+
+interface RuleContext {
+  galleryId: string
+}
+
+interface Rule {
+  pattern: RegExp
+  render: (match: RegExpMatchArray, ctx: RuleContext) => Child
+}
+
+const rules: Rule[] = [
+  {
+    pattern: /(?<!["'=])\bhttps?:\/\/[^\s<>"'`]+(?<![.,;:!?)\]}'"])/gi,
+    render: (match, { galleryId }) => parseUrlNode(match[0], galleryId),
+  },
+  {
+    pattern: /(?<![\w@])@[a-z0-9_]{2,32}\b/gi,
+    render: (match) => parseMentionNode(match[0]),
+  },
+]
+
+// TODO: To highlight something manual, we can create a new rule and provide user config to ti
+
+// function highlightRule(words: string[]): Rule | null {
+//   if (!words.length) return null
+//   const alt = words.map(escapeRegExp).sort((a, b) => b.length - a.length).join('|')
+//   return {
+//     pattern: new RegExp(`(?<!\\w)(?:${alt})(?!\\w)`, 'gi'),
+//     render: (m) => highlightToNode(m[0]),
+//   }
+// }
+
 /**
  * Parser is used to convert chunks of plain irc messages into interactive UI
  * elements. Such as links, embed images or mentions. If messag does not contain
@@ -13,70 +46,55 @@ export const ALLOWED_ATTR = ["href", "title", "colspan", "rowspan", "dir", "clas
  * render components in their place
  */
 
-const URL = /(?<!["'=])\bhttps?:\/\/[^\s<>"'`]+(?<![.,;:!?)\]}'"])/gi
-const IMAGE = /(gif|jpe?g|tiff?|png|webp|bmp)$/i
-const VIDEO = /(mp4|webpm)$/i
-const AUDIO = /(mp3|wav|ogg)$/i
-
-type Child = VNode | string
-
-// Converts URL into a DOM element (or vue component) handler
-function urlToNode(url: string, galleryId: string): Child {
-  // TODO: mentions
-  // TODO: [internal] server links
-  // TODO: [internal] channel links
-  // TODO: [internal] voice links
-  // TODO: link embeds (og image / title etc)
-  // TODO: spotify embeds (create a custom provider?)
-  // TODO: custom video player
-  // TODO: custom audio player
-  if (IMAGE.test(url)) {
-    // Append a gallery id to all images within a gallery
-    return h(ChatImage, { src: url, "data-gallery-id": galleryId })
-  }
-
-  if (AUDIO.test(url)) {
-    return h("audio", { controls: true, src: url })
-  }
-
-  const video = url.match(VIDEO)
-  if (video) {
-    return h("video", { controls: true }, [h("source", { src: url, type: `video/${video[0]}` })])
-  }
-
-  // Default back to <a /> if link was not caught or doesn't have a custom
-  // component assosicated to it yet
-  return h(ChatExternalLink, { href: url }, () => url)
+interface Hit {
+  start: number
+  end: number
+  priority: number
+  match: RegExpMatchArray
+  rule: Rule
 }
 
 // Splits string into either plain text nodes or parsed vue components
-function splitText(text: string): Child[] {
+function splitAndAssignComponents(text: string): Child[] {
+  const ctx: RuleContext = {
+    // Create an id for all images within a single message. Now, when gallery
+    // modal is open, we can collect the images (1-n <img> elements) and get their
+    // src to create a gallery
+    galleryId: useId(),
+  }
+
+  // Collect rule hits. Preserve their priority in case two rules match the
+  // exact same string (shouldn't happen)
+  const hits: Hit[] = []
+
+  rules.forEach((rule, priority) => {
+    for (const match of text.matchAll(rule.pattern)) {
+      hits.push({
+        start: match.index,
+        end: match.index + match[0].length,
+        priority,
+        match,
+        rule,
+      })
+    }
+  })
+
+  hits.sort((a, b) => a.start - b.start || b.end - a.end || a.priority - b.priority)
+
+  // The pieces array is directly consumed by the front-end. It contains either
+  // a string or the matched component that will be displayed in the chat
   const pieces: Child[] = []
   let last = 0
 
-  // Create an id for all images within a single message. Now, when gallery
-  // modal is open, we can collect the images (1-n <img> elements) and get their
-  // src to create a gallery
-  const galleryId = useId()
-
-  // Extracts URLs out of a string and either returns empty string nodes or
-  // components retrieved from urlToNode
-  for (const match of text.matchAll(URL)) {
-    if (match.index > last) {
-      // If a normal string was between the last URL and this
-      pieces.push(text.slice(last, match.index))
-    }
-
-    pieces.push(urlToNode(match[0], galleryId))
-
-    // Save the end of URL index for inbetween string
-    last = match.index + match[0].length
+  // Splits string into pieces based on the rule hits
+  for (const hit of hits) {
+    if (hit.start < last) continue
+    if (hit.start > last) pieces.push(text.slice(last, hit.start))
+    pieces.push(hit.rule.render(hit.match, ctx))
+    last = hit.end
   }
 
-  // gap between last URL and end of the text
-  if (last < text.length) {
-    pieces.push(text.slice(last))
-  }
+  if (last < text.length) pieces.push(text.slice(last))
 
   return pieces
 }
@@ -91,12 +109,66 @@ export function parseMessage(text?: string | null): Child[] {
     ALLOWED_ATTR,
   })
 
-  return splitText(sanitized)
+  return splitAndAssignComponents(sanitized)
 }
 
-// Track opened modal handlers for links / images etc. The idea is to ship
-// global components so that message components do _not_ embed and import any
-// components themselves
+/**
+ * Individual parsing functions
+ */
+
+const RGX_IMAGE = /(gif|jpe?g|tiff?|png|webp|bmp)$/i
+const RGX_VIDEO = /(mp4|webpm)$/i
+const RGX_AUDIO = /(mp3|wav|ogg)$/i
+
+// Converts URL into a DOM element (or vue component) handler
+function parseUrlNode(url: string, galleryId: string): Child {
+  // TODO: [internal] server links
+  // TODO: [internal] channel links
+  // TODO: [internal] voice links
+  // TODO: link embeds (og image / title etc)
+  // TODO: spotify embeds (create a custom provider?)
+  // TODO: custom video player
+  // TODO: custom audio player
+  if (RGX_IMAGE.test(url)) {
+    // Append a gallery id to all images within a gallery
+    return h(ChatImage, { src: url, "data-gallery-id": galleryId })
+  }
+
+  if (RGX_AUDIO.test(url)) {
+    return h("audio", { controls: true, src: url })
+  }
+
+  const video = url.match(RGX_VIDEO)
+  if (video) {
+    return h("video", { controls: true }, [h("source", { src: url, type: `video/${video[0]}` })])
+  }
+
+  // Default back to <a /> if link was not caught or doesn't have a custom
+  // component assosicated to it yet
+  return h(ChatExternalLink, { href: url }, () => url)
+}
+
+function parseMentionNode(text: string): Child {
+  // const user = useUserStore()
+
+  // TODO: is you = highlight
+  // TODO: is user in server = slight highlight
+  // TODO: not an existing user = normal text
+
+  return h(
+    "span",
+    {
+      class: "o-chat-mention",
+    },
+    text,
+  )
+}
+
+/**
+ * Track opened modal handlers for links / images etc. The idea is to ship
+ * global components so that message components do _not_ embed and import any
+ * components themselves
+ */
 interface MessageModal {
   type: "img" | "link"
   data: any
