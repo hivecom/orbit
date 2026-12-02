@@ -7,6 +7,8 @@ import { useRouter } from "vue-router"
 import WindowEmpty from "../../components/windows/WindowEmpty.vue"
 import WindowChat from "../../components/windows/WindowChat.vue"
 import { useEventListener, useFocusWithin, whenever } from "@vueuse/core"
+import { usePlatform } from "platform"
+import { TITLE_SUFFIX } from "../../lib/constants.ts"
 
 const { windows, split, close, swap } = useWindowManager()
 
@@ -67,6 +69,17 @@ watch(
 )
 
 onScopeDispose(() => focusScope?.stop())
+
+// Update page title when windows change
+const { focusedWindow } = useWindowManager()
+const platform = usePlatform()
+watch(focusedWindow, (window) => {
+  if (!window) return
+
+  if (window.type === "chat") {
+    platform.tray.setTitle(window.channelId + TITLE_SUFFIX)
+  }
+})
 </script>
 
 <template>

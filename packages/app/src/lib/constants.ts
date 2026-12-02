@@ -5,3 +5,5 @@ export const CHAT_URL_TRUSTED_DOMAINS_KEY = "o-chat-trusted-domains"
 
 export const IRC_UNKNOWN_SERVER = -1
 export const IRC_UNKNOWN_CHANNEL = "<unknown>"
+
+export const TITLE_SUFFIX = " | Orbit"

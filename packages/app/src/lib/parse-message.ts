@@ -2,6 +2,9 @@ import DOMPurify from "dompurify"
 import { h, ref, useId, type VNode } from "vue"
 import ChatImage from "../components/shared/chat/ChatImage.vue"
 import ChatExternalLink from "../components/shared/chat/ChatExternalLink.vue"
+import ChatMention from "../components/shared/chat/ChatMention.vue"
+import type { Channel } from "core/types"
+import { useUserStore } from "../stores/user.ts"
 
 export const ALLOWED_TAGS = ["a", "b", "blockquote", "br", "code", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "i", "img", "li", "ol", "p", "pre", "strong", "sub", "sup", "table", "tbody", "td", "tfoot", "th", "thead", "tr", "ul"]
 export const ALLOWED_ATTR = ["href", "title", "colspan", "rowspan", "dir", "class"]
@@ -10,6 +13,7 @@ type Child = VNode | string
 
 interface RuleContext {
   galleryId: string
+  channel: Channel
 }
 
 interface Rule {
@@ -24,7 +28,7 @@ const rules: Rule[] = [
   },
   {
     pattern: /(?<![\w@])@[a-z0-9_]{2,32}\b/gi,
-    render: (match) => parseMentionNode(match[0]),
+    render: (match, { channel }) => parseMentionNode(match[0], channel),
   },
 ]
 
@@ -55,12 +59,13 @@ interface Hit {
 }
 
 // Splits string into either plain text nodes or parsed vue components
-function splitAndAssignComponents(text: string): Child[] {
+function splitAndAssignComponents(text: string, channel: Channel): Child[] {
   const ctx: RuleContext = {
     // Create an id for all images within a single message. Now, when gallery
     // modal is open, we can collect the images (1-n <img> elements) and get their
     // src to create a gallery
     galleryId: useId(),
+    channel,
   }
 
   // Collect rule hits. Preserve their priority in case two rules match the
@@ -101,7 +106,7 @@ function splitAndAssignComponents(text: string): Child[] {
 
 // Sanitizes the message. Return it as a node hierarchy that is then walked and
 // parsed based on if the node is just text node or not
-export function parseMessage(text?: string | null): Child[] {
+export function parseMessage(text: string | null, channel: Channel): Child[] {
   if (!text) return []
 
   const sanitized = DOMPurify.sanitize(text, {
@@ -109,7 +114,7 @@ export function parseMessage(text?: string | null): Child[] {
     ALLOWED_ATTR,
   })
 
-  return splitAndAssignComponents(sanitized)
+  return splitAndAssignComponents(sanitized, channel)
 }
 
 /**
@@ -148,20 +153,21 @@ function parseUrlNode(url: string, galleryId: string): Child {
   return h(ChatExternalLink, { href: url }, () => url)
 }
 
-function parseMentionNode(text: string): Child {
-  // const user = useUserStore()
+function parseMentionNode(raw: string, channel: Channel): Child {
+  const parsedUsername = raw.slice(1)
+  const found = channel.users.find((u) => u.nickname === parsedUsername)
 
-  // TODO: is you = highlight
-  // TODO: is user in server = slight highlight
-  // TODO: not an existing user = normal text
+  // User not in user list, return just text
+  if (!found) return parsedUsername
 
-  return h(
-    "span",
-    {
-      class: "o-chat-mention",
-    },
-    text,
-  )
+  const user = useUserStore()
+  let isMe = false
+  if (found.nickname === user.me.displayName || found.nickname === user.me.accountName) {
+    // It's me, highlight
+    isMe = true
+  }
+
+  return h(ChatMention, { class: isMe ? "is-me" : undefined }, () => "@" + parsedUsername)
 }
 
 /**
