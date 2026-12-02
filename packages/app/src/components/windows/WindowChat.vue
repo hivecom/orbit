@@ -15,6 +15,7 @@ import { getUserColorStyle } from "../../lib/color.ts"
 import ChatUserList from "../shared/user/ChatUserList.vue"
 import { useUserStore } from "../../stores/user.ts"
 import ChatParsedMessage from "../shared/chat/ChatParsedMessage.vue"
+import type { Channel } from "core/types"
 
 const props = defineProps<WindowAndLocation<WindowChat>>()
 const irc = useIrcStore()
@@ -31,8 +32,10 @@ const messages = computed(() => {
   return data
 })
 
+// const server =
+
 // Channel related information
-const channel = computed(() => irc.getServerChannel(props.serverId, props.channelId))
+const channel = computed(() => irc.getServerChannel(props.serverId, props.channelId) as Channel)
 
 // Send a message & handle scroll
 async function sendMessage(message: string) {
@@ -78,7 +81,7 @@ let isAtBottom = true
 const showScrollDown = ref(false)
 
 const throttledScrollCheck = useThrottleFn(
-  async (event: Event) => {
+  async (event: MouseEvent) => {
     const target = event.target as HTMLElement
     if (target.scrollTop <= SCROLL_THRESHOLD && !scrollLoading.value) {
       scrollLoading.value = true
@@ -106,6 +109,8 @@ const throttledScrollCheck = useThrottleFn(
   100,
   true,
 )
+
+watch(channel, () => (showScrollDown.value = false))
 
 useEventListener(scrollContainer, "scroll", throttledScrollCheck)
 
@@ -277,7 +282,7 @@ const showUserList = ref(false)
                 <td class="msg-timestamp" v-if="config.options.appearance_chat_timestamps_enabled">{{ format.chatTimestamp(message.metadata.server_time) }}</td>
                 <td class="msg-username user-color" :style="getUserColorStyle(message.metadata.user)">{{ message.metadata.user }}</td>
                 <td class="msg-content" :class="{ status: message.metadata.message_type !== 'Privmsg' }">
-                  <ChatParsedMessage v-if="message.metadata.message_type === 'Privmsg'" :content="message.text!.content" />
+                  <ChatParsedMessage v-if="message.metadata.message_type === 'Privmsg'" :content="message.text!.content" :channel />
                   <template v-else-if="message.metadata.message_type === 'Join'"> joined </template>
                   <template v-else-if="message.metadata.message_type === 'Part'"> left </template>
                   <template v-else> quit </template>
@@ -472,12 +477,19 @@ const showUserList = ref(false)
           }
 
           /* TODO: hover effect */
+          tr:has(.is-me),
           tr.highlight-reply td {
             background-color: var(--color-bg-yellow-lowered);
           }
 
-          tr:not(.msg-date-splitter):hover td {
-            background-color: var(--color-bg);
+          tr:not(.msg-date-splitter):hover {
+            td {
+              background-color: var(--color-bg);
+            }
+
+            &.highlight-reply td {
+              background-color: var(--color-bg-yellow);
+            }
           }
 
           td {

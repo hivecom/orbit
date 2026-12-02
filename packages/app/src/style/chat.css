@@ -1,5 +1,4 @@
 /* Styling of rendered message components and elements */
-
 .o-chat-a {
   text-decoration: underline;
   cursor: pointer;
@@ -25,4 +24,29 @@
 }
 
 .o-chat-mention {
+  display: inline-block;
+  font-size: inherit;
+  font: inherit;
+  padding: 1px 2px;
+  position: relative;
+  z-index: 1;
+  color: var(--color-text-blue);
+
+  &.is-me {
+    color: var(--color-text-yellow);
+
+    &:after {
+      background-color: var(--color-text-yellow);
+    }
+  }
+
+  &:after {
+    border-radius: var(--border-radius-xs);
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-text-blue);
+    opacity: 0.2;
+    z-index: -1;
+  }
 }
