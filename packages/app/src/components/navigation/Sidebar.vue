@@ -28,8 +28,8 @@ const searchRef = useTemplateRef("search")
 
 const sidebarRef = useTemplateRef("sidebar")
 
-// @ts-expect-error Doesn't seem to like receiving vue component
 onClickOutside(sidebarRef, () => (searchActive.value = false))
+
 watch(searchActive, (is) => {
   if (!is) {
     search.value = ""
