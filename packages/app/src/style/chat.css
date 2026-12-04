@@ -67,18 +67,22 @@
 }
 
 .o-chat-embed {
-  display: block;
-  width: 100%;
-  max-width: 512px;
-  border-radius: var(--border-radius-m);
-  background-color: var(--color-bg);
+  iframe {
+    background-color: var(--color-bg);
+    display: block;
+    width: 100%;
+    max-width: 468px;
+    border-radius: var(--border-radius-m);
+  }
 
   &.soundcloud,
   &.youtube {
-    max-width: 680px;
+    iframe {
+      max-width: 680px;
+    }
   }
 
-  &.giphy {
+  &.giphy iframe {
     width: auto;
   }
 }

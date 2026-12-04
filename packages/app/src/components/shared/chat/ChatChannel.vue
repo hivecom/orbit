@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { ChannelInfo } from "core/wasm"
 import { useIRCJoinChannel } from "../../../composables/useIRCJoinChannel"
-import { Confirm, Flex } from "@dolanske/vui"
+import { Confirm, Grid } from "@dolanske/vui"
 import { ref } from "vue"
-import { IconUsersGroupTwoRoundedBold } from "@iconify-prerendered/vue-solar"
+import { IconChatLineLinear, IconUsersGroupTwoRoundedBold } from "@iconify-prerendered/vue-solar"
 
 // TODO: refactor to use the global modal instead of per-component one
 
@@ -36,10 +36,12 @@ const showJoinModal = ref(false)
   </button>
 
   <Confirm :open="showJoinModal" @cancel="showJoinModal = false" @confirm="doJoin" :confirm-text="`Join ${props.channel.name}`" confirm-variant="accent" :title="`Join ${props.channel.name}?`" :card="{ footerSeparator: true }" centered>
-    <p>{{ props.channel.topic }}</p>
-    <Flex y-center gap="xs" class="mt-m">
-      <IconUsersGroupTwoRoundedBold />
+    <Grid gap="l" class="mt-m" columns="16px 1fr" y-start>
+      <IconChatLineLinear class="text-color-lighter" />
+      <p class="m-0">{{ props.channel.topic }}</p>
+
+      <IconUsersGroupTwoRoundedBold class="text-color-lighter" />
       <span>{{ props.channel.user_count }}</span>
-    </Flex>
+    </Grid>
   </Confirm>
 </template>
