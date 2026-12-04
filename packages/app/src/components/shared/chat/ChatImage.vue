@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { openMsgModal } from "../../../lib/parse-message"
+import { openMsgModal } from "../../../lib/parse/parse-message"
 import { useConfigStore } from "../../../stores/config"
 
 const config = useConfigStore()

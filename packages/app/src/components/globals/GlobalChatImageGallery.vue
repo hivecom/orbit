@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Button, CopyClipboard, Flex, Modal } from "@dolanske/vui"
-import { closeMsgModal, isMsgActive, messageModalState } from "../../lib/parse-message"
+import { closeMsgModal, isMsgActive, messageModalState } from "../../lib/parse/parse-message"
 import { IconArrowLeftLinear, IconArrowRightLinear } from "@iconify-prerendered/vue-solar"
 import { computed, ref, watch } from "vue"
+import { useEventListener } from "@vueuse/core"
 
 const galleryActive = computed(() => !!messageModalState.value?.data.images)
 const images = computed(() => (galleryActive.value ? messageModalState.value?.data?.images : []))
@@ -26,6 +27,14 @@ function prev() {
 function next() {
   activeIndex.value = (activeIndex.value + 1) % images.value.length
 }
+
+useEventListener("keydown", ({ key }) => {
+  if (key === "ArrowLeft") {
+    prev()
+  } else if (key === "ArrowRight") {
+    next()
+  }
+})
 
 // FIXME: downloading images won't work unless we proxy this request through our
 // own server due to CORS reasons

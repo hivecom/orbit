@@ -1,10 +1,15 @@
 import DOMPurify from "dompurify"
 import { h, ref, useId, type VNode } from "vue"
-import ChatImage from "../components/shared/chat/ChatImage.vue"
-import ChatExternalLink from "../components/shared/chat/ChatExternalLink.vue"
-import ChatMention from "../components/shared/chat/ChatMention.vue"
+import ChatImage from "../../components/shared/chat/ChatImage.vue"
+import ChatExternalLink from "../../components/shared/chat/ChatExternalLink.vue"
+import ChatMention from "../../components/shared/chat/ChatMention.vue"
 import type { Channel } from "core/types"
-import { useUserStore } from "../stores/user.ts"
+import { useUserStore } from "../../stores/user.ts"
+import type { ServerWithGroupedChannels } from "../../stores/irc.ts"
+import ChatChannel from "../../components/shared/chat/ChatChannel.vue"
+import { getEmbed } from "./embed-providers.ts"
+import ChatEmbed from "../../components/shared/chat/ChatEmbed.vue"
+import { useConfigStore } from "../../stores/config.ts"
 
 export const ALLOWED_TAGS = ["a", "b", "blockquote", "br", "code", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "i", "img", "li", "ol", "p", "pre", "strong", "sub", "sup", "table", "tbody", "td", "tfoot", "th", "thead", "tr", "ul"]
 export const ALLOWED_ATTR = ["href", "title", "colspan", "rowspan", "dir", "class"]
@@ -14,6 +19,7 @@ type Child = VNode | string
 interface RuleContext {
   galleryId: string
   channel: Channel
+  server: ServerWithGroupedChannels
 }
 
 interface Rule {
@@ -30,9 +36,13 @@ const rules: Rule[] = [
     pattern: /(?<![\w@])@[a-z0-9_]{2,32}\b/gi,
     render: (match, { channel }) => parseMentionNode(match[0], channel),
   },
+  {
+    pattern: /(?<![\w#])#[a-z0-9_]{2,32}\b/gi,
+    render: (match, { server }) => parseChannelNode(match[0], server),
+  },
 ]
 
-// TODO: To highlight something manual, we can create a new rule and provide user config to ti
+// TODO: To highlight something manually, we can create a new rule and provide user config to ti
 
 // function highlightRule(words: string[]): Rule | null {
 //   if (!words.length) return null
@@ -59,13 +69,14 @@ interface Hit {
 }
 
 // Splits string into either plain text nodes or parsed vue components
-function splitAndAssignComponents(text: string, channel: Channel): Child[] {
+function splitAndAssignComponents(text: string, server: ServerWithGroupedChannels, channel: Channel): Child[] {
   const ctx: RuleContext = {
     // Create an id for all images within a single message. Now, when gallery
     // modal is open, we can collect the images (1-n <img> elements) and get their
     // src to create a gallery
     galleryId: useId(),
     channel,
+    server,
   }
 
   // Collect rule hits. Preserve their priority in case two rules match the
@@ -106,7 +117,7 @@ function splitAndAssignComponents(text: string, channel: Channel): Child[] {
 
 // Sanitizes the message. Return it as a node hierarchy that is then walked and
 // parsed based on if the node is just text node or not
-export function parseMessage(text: string | null, channel: Channel): Child[] {
+export function parseMessage(text: string | null, server: ServerWithGroupedChannels, channel: Channel): Child[] {
   if (!text) return []
 
   const sanitized = DOMPurify.sanitize(text, {
@@ -114,7 +125,7 @@ export function parseMessage(text: string | null, channel: Channel): Child[] {
     ALLOWED_ATTR,
   })
 
-  return splitAndAssignComponents(sanitized, channel)
+  return splitAndAssignComponents(sanitized, server, channel)
 }
 
 /**
@@ -125,13 +136,11 @@ const RGX_IMAGE = /(gif|jpe?g|tiff?|png|webp|bmp)$/i
 const RGX_VIDEO = /(mp4|webpm)$/i
 const RGX_AUDIO = /(mp3|wav|ogg)$/i
 
-// Converts URL into a DOM element (or vue component) handler
+// Converts URL into components based on the file extension. If links pass
+// through, they're checked against a list of general embed providers
 function parseUrlNode(url: string, galleryId: string): Child {
   // TODO: [internal] server links
-  // TODO: [internal] channel links
   // TODO: [internal] voice links
-  // TODO: link embeds (og image / title etc)
-  // TODO: spotify embeds (create a custom provider?)
   // TODO: custom video player
   // TODO: custom audio player
   if (RGX_IMAGE.test(url)) {
@@ -148,6 +157,14 @@ function parseUrlNode(url: string, galleryId: string): Child {
     return h("video", { controls: true }, [h("source", { src: url, type: `video/${video[0]}` })])
   }
 
+  // Iterate over generic embed provider list and embed those manually
+  const embed = getEmbed(url)
+  const config = useConfigStore()
+
+  if (embed && config.options.appearance_chat_embed_enabled) {
+    return h(ChatEmbed, { embed })
+  }
+
   // Default back to <a /> if link was not caught or doesn't have a custom
   // component assosicated to it yet
   return h(ChatExternalLink, { href: url }, () => url)
@@ -158,16 +175,42 @@ function parseMentionNode(raw: string, channel: Channel): Child {
   const found = channel.users.find((u) => u.nickname === parsedUsername)
 
   // User not in user list, return just text
-  if (!found) return parsedUsername
+  if (!found) return raw
 
   const user = useUserStore()
+
   let isMe = false
   if (found.nickname === user.me.displayName || found.nickname === user.me.accountName) {
-    // It's me, highlight
     isMe = true
   }
 
-  return h(ChatMention, { class: isMe ? "is-me" : undefined }, () => "@" + parsedUsername)
+  return h(ChatMention, { class: isMe ? "is-me" : undefined }, () => raw)
+}
+
+function parseChannelNode(raw: string, server: ServerWithGroupedChannels): Child {
+  const foundAvailable = server.groupedChannels.available.find((channel) => channel.name === raw)
+  if (foundAvailable) {
+    return h(ChatChannel, { serverId: server.id, channel: foundAvailable, joined: false }, () => raw)
+  }
+
+  const foundJoined = server.groupedChannels.joined.find((channel) => channel.metadata.name === raw)
+  if (foundJoined) {
+    return h(
+      ChatChannel,
+      {
+        serverId: server.id,
+        channel: {
+          name: foundJoined.metadata.name,
+          topic: foundJoined.metadata.topic,
+          user_count: foundJoined.users.length,
+        },
+        joined: true,
+      },
+      () => raw,
+    )
+  }
+
+  return raw
 }
 
 /**

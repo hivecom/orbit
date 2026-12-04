@@ -70,6 +70,7 @@ const activeTheme = computed({
         <p class="vui-hint">Clamp the maximum height of images in the chat</p>
         <Slider v-model="safeguardedImageHeight" :min="CHAT_IMAGE_MIN_HEIGHT" :max="CHAT_IMAGE_MAX_HEIGHT" />
       </Flex>
+      <Switch reversed accent label="Show embeds" hint="Display embedded content from various links like Spotify, YouTube etc." v-model="config.options.appearance_chat_timestamps_enabled" />
       <h4>Layout</h4>
       <Flex column :gap="0">
         <label for="chat-width-input" class="vui-label">Chat width</label>
@@ -212,7 +213,7 @@ h3 {
 h4 {
   font-size: var(--font-size-l);
   margin-bottom: var(--space-m);
-  margin-top: var(--space-xxl);
+  margin-top: var(--space-xxxl);
 }
 
 h3,

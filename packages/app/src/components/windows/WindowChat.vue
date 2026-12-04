@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { type WindowAndLocation, type WindowChat } from "../../lib/windows"
-import { useIrcStore } from "../../stores/irc"
+import { useIrcStore, type ServerWithGroupedChannels } from "../../stores/irc"
 import Composer from "../shared/composer/Composer.vue"
 import { Accordion, Avatar, Button, DropdownItem, Flex, Grid } from "@dolanske/vui"
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue"
@@ -32,10 +32,9 @@ const messages = computed(() => {
   return data
 })
 
-// const server =
-
 // Channel related information
 const channel = computed(() => irc.getServerChannel(props.serverId, props.channelId) as Channel)
+const server = computed(() => irc.getServerWithChannels(props.serverId) as ServerWithGroupedChannels)
 
 // Send a message & handle scroll
 async function sendMessage(message: string) {
@@ -282,7 +281,7 @@ const showUserList = ref(false)
                 <td class="msg-timestamp" v-if="config.options.appearance_chat_timestamps_enabled">{{ format.chatTimestamp(message.metadata.server_time) }}</td>
                 <td class="msg-username user-color" :style="getUserColorStyle(message.metadata.user)">{{ message.metadata.user }}</td>
                 <td class="msg-content" :class="{ status: message.metadata.message_type !== 'Privmsg' }">
-                  <ChatParsedMessage v-if="message.metadata.message_type === 'Privmsg'" :content="message.text!.content" :channel />
+                  <ChatParsedMessage v-if="message.metadata.message_type === 'Privmsg'" :content="message.text!.content" :channel :server />
                   <template v-else-if="message.metadata.message_type === 'Join'"> joined </template>
                   <template v-else-if="message.metadata.message_type === 'Part'"> left </template>
                   <template v-else> quit </template>
