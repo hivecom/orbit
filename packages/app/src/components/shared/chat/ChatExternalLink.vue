@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue"
-import { openMsgModal } from "../../../lib/parse-message"
+import { openMsgModal } from "../../../lib/parse/parse-message"
 import { CHAT_URL_TRUSTED_DOMAINS_KEY } from "../../../lib/constants"
 
 const props = defineProps<{

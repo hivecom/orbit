@@ -27,18 +27,11 @@
   display: inline-block;
   font-size: inherit;
   font: inherit;
-  padding: 1px 2px;
+  padding: 0 3px;
+  font-weight: var(--font-weight-bold);
   position: relative;
   z-index: 1;
   color: var(--color-text-blue);
-
-  &.is-me {
-    color: var(--color-text-yellow);
-
-    &:after {
-      background-color: var(--color-text-yellow);
-    }
-  }
 
   &:after {
     border-radius: var(--border-radius-xs);
@@ -48,5 +41,44 @@
     background-color: var(--color-text-blue);
     opacity: 0.2;
     z-index: -1;
+  }
+
+  &.is-channel {
+    cursor: pointer;
+  }
+
+  &.is-me {
+    color: var(--color-text-yellow);
+
+    &:after {
+      background-color: var(--color-text-yellow);
+    }
+  }
+
+  &:hover {
+    &.is-channel {
+      color: var(--color-text);
+
+      &:after {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+.o-chat-embed {
+  display: block;
+  width: 100%;
+  max-width: 512px;
+  border-radius: var(--border-radius-m);
+  background-color: var(--color-bg);
+
+  &.soundcloud,
+  &.youtube {
+    max-width: 680px;
+  }
+
+  &.giphy {
+    width: auto;
   }
 }

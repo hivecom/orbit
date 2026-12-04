@@ -1,5 +1,4 @@
 /* Vui related style overrides */
-
 :root {
   --font-size-xxs: calc(1.1 * var(--vui-font-unit));
   --font-size-xs: calc(1.175 * var(--vui-font-unit));

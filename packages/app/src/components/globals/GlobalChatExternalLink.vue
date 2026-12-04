@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Button, Checkbox, Flex, Modal } from "@dolanske/vui"
-import { closeMsgModal, isMsgActive, messageModalState } from "../../lib/parse-message"
+import { closeMsgModal, isMsgActive, messageModalState } from "../../lib/parse/parse-message"
 import { computed, ref } from "vue"
 import { CHAT_URL_TRUSTED_DOMAINS_KEY } from "../../lib/constants"
 
@@ -33,9 +33,7 @@ function goToUrl() {
 
     <pre>{{ messageModalState?.data }}</pre>
     <Checkbox class="mt-m" v-model="shouldTrust">
-      <p>
-        Trust <strong>{{ domain }}</strong> from now on
-      </p>
+      <p>Trust <strong>{{ domain }}</strong> from now on</p>
     </Checkbox>
 
     <template #footer>
