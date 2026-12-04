@@ -3,7 +3,7 @@ import { type WindowAndLocation, type WindowChat } from "../../lib/windows"
 import { useIrcStore, type ServerWithGroupedChannels } from "../../stores/irc"
 import Composer from "../shared/composer/Composer.vue"
 import { Accordion, Avatar, Button, DropdownItem, Flex, Grid } from "@dolanske/vui"
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue"
+import { computed, nextTick, onActivated, onDeactivated, onMounted, ref, useTemplateRef, watch } from "vue"
 import { useEventListener, useResizeObserver, useThrottleFn } from "@vueuse/core"
 import { IRC_UNKNOWN_CHANNEL, IRC_UNKNOWN_SERVER } from "../../lib/constants.ts"
 import { useIRCJoinChannel } from "../../composables/useIRCJoinChannel.ts"
@@ -79,8 +79,25 @@ let forceScroll = false
 let isAtBottom = true
 const showScrollDown = ref(false)
 
+// The window manager route is kept alive. While it is in the background the
+// scrolling is ignored to latest messages is ignored
+let isActive = true
+let lastScrollTop = 0
+
+onDeactivated(() => {
+  isActive = false
+})
+
+onActivated(() => {
+  const el = scrollContainer.value
+  if (el) el.scrollTop = isAtBottom ? el.scrollHeight : lastScrollTop
+  isActive = true
+})
+
 const throttledScrollCheck = useThrottleFn(
   async (event: MouseEvent) => {
+    if (!isActive) return
+
     const target = event.target as HTMLElement
     if (target.scrollTop <= SCROLL_THRESHOLD && !scrollLoading.value) {
       scrollLoading.value = true
@@ -97,6 +114,7 @@ const throttledScrollCheck = useThrottleFn(
       scrollLoading.value = false
     }
 
+    lastScrollTop = target.scrollTop
     isAtBottom = Math.ceil(target.scrollTop + target.clientHeight) >= target.scrollHeight - BOTTOM_SCROLL_THRESHOLD
 
     if (target.scrollTop + target.clientHeight < target.scrollHeight - SCROLL_DOWN_THRESHOLD) {

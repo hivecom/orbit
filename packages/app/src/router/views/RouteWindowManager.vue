@@ -2,7 +2,7 @@
 import { ContextMenu, Divider, DropdownItem, Flex } from "@dolanske/vui"
 import { setFocus, setupWindows, useWindowManager, type Window, type WindowLocation } from "../../lib/windows"
 import { useIrcStore } from "../../stores/irc"
-import { EffectScope, effectScope, onBeforeMount, onScopeDispose, useTemplateRef, watch } from "vue"
+import { EffectScope, effectScope, onActivated, onBeforeMount, onScopeDispose, useTemplateRef, watch } from "vue"
 import { useRouter } from "vue-router"
 import WindowEmpty from "../../components/windows/WindowEmpty.vue"
 import WindowChat from "../../components/windows/WindowChat.vue"
@@ -18,9 +18,11 @@ const irc = useIrcStore()
 const windowRef = useTemplateRef("window")
 
 // Redirect back to main route (username / server setup) if no servers are available
-onBeforeMount(() => {
-  setupWindows()
+onBeforeMount(() => setupWindows())
 
+// Replaces onMount, because route is kept-alive, but we want to track when user
+// visits it
+onActivated(() => {
   if (irc.serverData.size === 0) {
     router.replace({ path: "/" })
   }
