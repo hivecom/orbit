@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterView, useRoute } from "vue-router"
+import { KeepAlive } from "vue"
 import "./style/index.css"
 import Sidebar from "./components/navigation/Sidebar.vue"
 import { Flex, Spinner } from "@dolanske/vui"
@@ -25,7 +26,11 @@ const route = useRoute()
     <Sidebar />
     <main class="o-main">
       <div class="o-wrap" :class="{ bordered: !route.path.startsWith('/wm') }">
-        <RouterView />
+        <RouterView v-slot="{ Component }">
+          <KeepAlive include="RouteWindowManager">
+            <component :is="Component" />
+          </KeepAlive>
+        </RouterView>
       </div>
     </main>
   </div>
