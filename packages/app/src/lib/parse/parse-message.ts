@@ -42,7 +42,7 @@ const rules: Rule[] = [
   },
 ]
 
-// TODO: To highlight something manually, we can create a new rule and provide user config to ti
+// TODO: To highlight something manually, we can create a new rule and provide user config inputs
 
 // function highlightRule(words: string[]): Rule | null {
 //   if (!words.length) return null
@@ -139,19 +139,22 @@ const RGX_AUDIO = /(mp3|wav|ogg)$/i
 // Converts URL into components based on the file extension. If links pass
 // through, they're checked against a list of general embed providers
 function parseUrlNode(url: string, galleryId: string): Child {
+  // If a link to an orbit server/channel/voice is pasted as a full URL, we should format them
+  // and treat them the same as if someone pasted them as `#chanel` etc.
   // TODO: [internal] server links
   // TODO: [internal] voice links
-  // TODO: custom video player
-  // TODO: custom audio player
+  // TODO: [internal] channel links
   if (RGX_IMAGE.test(url)) {
     // Append a gallery id to all images within a gallery
     return h(ChatImage, { src: url, "data-gallery-id": galleryId })
   }
 
+  // TODO: style better
   if (RGX_AUDIO.test(url)) {
     return h("audio", { controls: true, src: url })
   }
 
+  // TODO: style better
   const video = url.match(RGX_VIDEO)
   if (video) {
     return h("video", { controls: true }, [h("source", { src: url, type: `video/${video[0]}` })])
@@ -219,7 +222,7 @@ function parseChannelNode(raw: string, server: ServerWithGroupedChannels): Child
  * components themselves
  */
 interface MessageModal {
-  type: "img" | "link"
+  type: "img" | "link" | "channel"
   data: any
 }
 
