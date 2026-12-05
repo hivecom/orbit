@@ -68,11 +68,15 @@
 
 .o-chat-embed {
   iframe {
+    border-radius: var(--border-radius-m);
+    overflow: hidden;
     background-color: var(--color-bg);
     display: block;
     width: 100%;
-    max-width: 468px;
-    border-radius: var(--border-radius-m);
+    max-width: 424px;
+
+    opacity: 0;
+    transition: opacity var(--transition);
   }
 
   &.soundcloud,
@@ -84,5 +88,9 @@
 
   &.giphy iframe {
     width: auto;
+  }
+
+  &.loaded iframe {
+    opacity: 1;
   }
 }

@@ -65,13 +65,13 @@ const activeTheme = computed({
       <Switch reversed accent label="Show timestamps" hint="Display timestampts in chat view" v-model="config.options.appearance_chat_timestamps_enabled" />
       <Input label="Timestamp format" v-model="config.options.appearance_chat_timestamps_format" :disabled="!config.options.appearance_chat_timestamps_enabled" />
       <Switch reversed accent label="Smooth scroll" hint="Scrolling mode for when chat auto-scrolls" v-model="config.options.appearance_chat_smooth_scroll" />
+      <Switch reversed accent label="Show embeds" hint="Display embedded content from various links like Spotify, YouTube etc." v-model="config.options.appearance_chat_embed_enabled" />
+      <Divider class="my-xl" />
       <Flex column :gap="0">
         <label for="chat-width-input" class="vui-label">Image max height</label>
         <p class="vui-hint">Clamp the maximum height of images in the chat</p>
         <Slider v-model="safeguardedImageHeight" :min="CHAT_IMAGE_MIN_HEIGHT" :max="CHAT_IMAGE_MAX_HEIGHT" />
       </Flex>
-      <Switch reversed accent label="Show embeds" hint="Display embedded content from various links like Spotify, YouTube etc." v-model="config.options.appearance_chat_embed_enabled" />
-      <h4>Layout</h4>
       <Flex column :gap="0">
         <label for="chat-width-input" class="vui-label">Chat width</label>
         <p class="vui-hint">Percentual width of the chat compared to its window. On small devices, the width might be automatically adjusted</p>
@@ -81,10 +81,12 @@ const activeTheme = computed({
       <div class="settings-chat-indicator">
         <div class="width-indicator">
           <div class="width-indicator chat" :class="{ center: config.options.appearance_chat_center_chat }" :style="{ width: config.options.appearance_chat_width + '%' }">
-            <span>Chat width</span>
+            <span>{{ config.options.appearance_chat_width + "%" }}</span>
           </div>
         </div>
       </div>
+
+      <Input label="Keywords" placeholder="Dog, Dawg, Chips..." expand hint="Comma separated list of words that'll be highlighted when they appear in chat" v-model="config.options.appearance_chat_keywords" />
     </section>
     <section class="settings-section">
       <h3>Shortcuts</h3>
@@ -123,7 +125,7 @@ const activeTheme = computed({
   :deep(.vui-slider) {
     /* So that marign-bottom visually feels the same as input. 10 pixels are to
     add the offset of the slider handle */
-    margin-bottom: calc(var(--space-l) + 10px);
+    margin-bottom: calc(var(--space-l));
     margin-top: var(--space-s);
     max-width: 224px;
   }
@@ -143,6 +145,7 @@ const activeTheme = computed({
   height: 40px;
   padding-inline: var(--space-l);
   corner-shape: squircle;
+  margin-bottom: var(--space-l);
 
   .width-indicator {
     width: 100%;
@@ -160,11 +163,13 @@ const activeTheme = computed({
       background-color: var(--color-bg-medium);
       white-space: nowrap;
       font-size: var(--font-size-xs);
+      font-variant-numeric: tabular-nums;
     }
 
     &.chat {
       border-color: var(--color-accent);
       z-index: 2;
+      transform: translateY(1px);
 
       &.center {
         margin-inline: auto;

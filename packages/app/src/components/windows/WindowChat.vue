@@ -2,7 +2,7 @@
 import { type WindowAndLocation, type WindowChat } from "../../lib/windows"
 import { useIrcStore, type ServerWithGroupedChannels } from "../../stores/irc"
 import Composer from "../shared/composer/Composer.vue"
-import { Accordion, Avatar, Button, DropdownItem, Flex, Grid } from "@dolanske/vui"
+import { Accordion, Avatar, Button, DropdownItem, Flex, Grid, Tooltip } from "@dolanske/vui"
 import { computed, nextTick, onActivated, onDeactivated, onMounted, ref, useTemplateRef, watch } from "vue"
 import { useEventListener, useResizeObserver, useThrottleFn } from "@vueuse/core"
 import { IRC_UNKNOWN_CHANNEL, IRC_UNKNOWN_SERVER } from "../../lib/constants.ts"
@@ -296,7 +296,18 @@ const showUserList = ref(false)
               </tr>
               <!-- Message content row -->
               <tr :class="{ 'highlight-reply': message.text?.reply && message.text.reply.username === user.me.displayName }">
-                <td class="msg-timestamp" v-if="config.options.appearance_chat_timestamps_enabled">{{ format.chatTimestamp(message.metadata.server_time) }}</td>
+                <td class="msg-timestamp" v-if="config.options.appearance_chat_timestamps_enabled">
+                  <Tooltip :enter-delay="1000">
+                    <div>
+                      {{ format.chatTimestamp(message.metadata.server_time) }}
+                    </div>
+                    <template #tooltip>
+                      <p style="width: 180px" class="text-center text-s">
+                        {{ format.dateTime(message.metadata.server_time) }}
+                      </p>
+                    </template>
+                  </Tooltip>
+                </td>
                 <td class="msg-username user-color" :style="getUserColorStyle(message.metadata.user)">{{ message.metadata.user }}</td>
                 <td class="msg-content" :class="{ status: message.metadata.message_type !== 'Privmsg' }">
                   <ChatParsedMessage v-if="message.metadata.message_type === 'Privmsg'" :content="message.text!.content" :channel :server />
