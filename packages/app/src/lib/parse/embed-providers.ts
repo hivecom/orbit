@@ -146,7 +146,7 @@ export const providers: Provider[] = [
   {
     name: "x",
     re: /^(?:twitter|x)\.com\/\w+\/status(?:es)?\/(\d+)/,
-    build: ([, id]) => ({ src: `https://platform.twitter.com/embed/Tweet.html?id=${id}`, height: 500 }),
+    build: ([, id]) => ({ src: `https://platform.twitter.com/embed/Tweet.html?id=${id}`, height: 482 }),
   },
   {
     name: "instagram",

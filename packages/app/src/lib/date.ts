@@ -21,8 +21,13 @@ export function useDateFormatter() {
     return dayjs(unixTimestamp).format("D MMMM YYYY")
   }
 
+  function dateTime(unixTimestamp: number) {
+    return dayjs(unixTimestamp).format("dddd, D MMMM YYYY [at] HH:mm:ss")
+  }
+
   return {
     chatTimestamp,
     simple,
+    dateTime,
   }
 }

@@ -2,7 +2,6 @@
 import type { ChannelInfo } from "core/wasm"
 import { Confirm, Grid } from "@dolanske/vui"
 import { computed } from "vue"
-import { IconChatLineLinear, IconUsersGroupTwoRoundedBold } from "@iconify-prerendered/vue-solar"
 import { closeMsgModal, isMsgActive, messageModalState } from "../../lib/parse/parse-message"
 import { useIRCJoinChannel } from "../../composables/useIRCJoinChannel"
 
@@ -23,11 +22,11 @@ function doJoin() {
 
 <template>
   <Confirm :open="isMsgActive('channel')" @cancel="closeMsgModal()" @confirm="doJoin" :confirm-text="`Join ${data?.channel.name}`" confirm-variant="accent" :title="`Join ${data?.channel.name}?`" :card="{ footerSeparator: true }" centered>
-    <Grid gap="l" class="mt-m" columns="16px 1fr" y-start>
-      <IconChatLineLinear class="text-color-lighter" />
+    <Grid gap="l" class="mt-m" columns="40px 1fr" y-start>
+      <span class="text-color-lighter">Topic</span>
       <p class="m-0">{{ data?.channel.topic }}</p>
 
-      <IconUsersGroupTwoRoundedBold class="text-color-lighter" />
+      <span class="text-color-lighter">Users</span>
       <span>{{ data?.channel.user_count }}</span>
     </Grid>
   </Confirm>

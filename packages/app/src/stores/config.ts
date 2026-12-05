@@ -13,11 +13,13 @@ const config = {
   appearance_chat_timestamps_format: "HH:mm:ss",
   appearance_chat_center_chat: true,
   appearance_chat_width: 100,
+  appearance_chat_vertical_gap: 100,
   appearance_chat_smooth_scroll: false,
   appearance_chat_show_send_button: false,
   appearance_chat_show_status_messages: true,
   appearance_chat_image_max_height: 512,
   appearance_chat_embed_enabled: true,
+  appearance_chat_keywords: [],
 }
 
 // NOTE: Keymap currently cannot be changed. We'll implement it once we have
