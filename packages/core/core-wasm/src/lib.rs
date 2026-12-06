@@ -417,8 +417,7 @@ pub async fn chat_channel_leave(server_id: i32, channel: String) -> Result<(), O
         .await
         .context("Failed to send ActorMessage")?;
 
-    let resp = rx.await.context("Failed to await actor part message")?;
-    cmd_resp!(resp, CommandResponse::Part)?;
+    rx.await.context("Failed to await actor part message")?;
 
     Ok(())
 }
@@ -448,6 +447,26 @@ pub async fn chat_channel_history_before(
     let history = cmd_resp!(resp, CommandResponse::History)?;
 
     Ok(Ts::from_rust(&history).context("Failed to convert to Ts")?)
+}
+
+#[wasm_bindgen]
+pub async fn chat_channel_history_clear(server_id: i32, channel: String) -> Result<(), OrbitError> {
+    let (tx, rx) = oneshot::channel();
+    let mut server =
+        { SERVER_STORE.lock().await.by_id(server_id) }.ok_or(OrbitError::unknown_server())?;
+    server
+        .address
+        .send(ActorMessage {
+            command: ActorCommand::ClearHistory { channel },
+            reply_tx: Some(tx),
+        })
+        .await
+        .context("Failed to send ActorMessage")?;
+
+    rx.await
+        .context("Failed to await actor history clear message")?;
+
+    Ok(())
 }
 
 #[wasm_bindgen]

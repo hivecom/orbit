@@ -2,12 +2,10 @@ use std::fmt;
 
 use anyhow::{Context, anyhow};
 use core_shared::{database::Database as ActorDatabase, error::OrbitError};
-use indexed_db_futures::prelude::QuerySource;
-use indexed_db_futures::transaction::Transaction;
 use indexed_db_futures::{
-    Build, KeyPath, KeyPathSeq, database::Database as InnerDb, transaction::TransactionMode,
+    Build, BuildSerde, KeyPath, KeyPathSeq, KeyRange, database::Database as InnerDb,
+    query_source::QuerySource, transaction::Transaction, transaction::TransactionMode,
 };
-use indexed_db_futures::{BuildSerde, KeyRange};
 use serde::{Deserialize, Serialize};
 
 #[allow(unused_imports)]
@@ -216,6 +214,62 @@ impl ActorDatabase for IndexedDb {
         }
 
         Ok(messages)
+    }
+
+    #[tracing::instrument(err, skip(self))]
+    async fn clear_messages(&mut self, server_id: i32, channel: &str) -> Result<(), OrbitError> {
+        let tx = self
+            .inner
+            .transaction(MESSAGE_STORE)
+            .build()
+            .map_err(|e| anyhow!(e.to_string()))
+            .context("Failed to create messages transaction")?;
+        let store = tx
+            .object_store(MESSAGE_STORE)
+            .map_err(|e| anyhow!(e.to_string()))
+            .context("Failed to open messages object store")?;
+        let index = store
+            .index(CHANNEL_TIME_INDEX)
+            .map_err(|e| anyhow!(e.to_string()))
+            .context("Failed to access index")?;
+
+        // false = inclusive bound
+        let range = KeyRange::Bound(
+            (server_id, channel, 0.0),
+            false,
+            (server_id, channel, f64::MAX),
+            false,
+        );
+
+        let mut cursor = index
+            .open_cursor()
+            .with_query(range)
+            .serde()
+            .map_err(|e| anyhow!(e.to_string()))?
+            .await
+            .map_err(|e| anyhow!(e.to_string()))
+            .context("Failed to open index cursor")?
+            .context("Failed to create cursor")?;
+
+        while let Some(key) = cursor
+            .next_key::<i64>()
+            .await
+            .map_err(|e| anyhow!(e.to_string()))
+            .context("Failed to advance cursor")?
+        {
+            store
+                .delete(key)
+                .await
+                .map_err(|e| anyhow!(e.to_string()))
+                .context("Failed to delete record at cursor")?;
+        }
+
+        tx.commit()
+            .await
+            .map_err(|e| anyhow!(e.to_string()))
+            .context("Failed to commit transaction")?;
+
+        Ok(())
     }
 
     #[tracing::instrument(err, skip(self))]

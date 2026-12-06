@@ -36,10 +36,10 @@ pub enum CommandResponse {
     Capabilities(()),
     SignIn(SignedIn),
     Join(Box<Channel>),
-    Part(()),
     Privmsg(Box<Message>),
     ChannelList(Vec<ChannelInfo>),
     History(History),
+    Ok,
     Error(OrbitError),
 }
 

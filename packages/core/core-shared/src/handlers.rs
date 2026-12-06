@@ -323,7 +323,7 @@ impl<C: IrcConnection, DB: Database> IrcActor<C, DB> {
 
             let reply = self
                 .response_channels
-                .reply(&key, CommandResponse::Part(()))
+                .reply(&key, CommandResponse::Ok)
                 .map_err(|e| anyhow!("Failed to reply to PART command {e:?}"))?;
 
             if !reply {
@@ -1291,6 +1291,13 @@ impl<C: IrcConnection, DB: Database> IrcActor<C, DB> {
                 self.history_before(channel, start, HISTORY_RETRIEVAL_LIMIT, label)
                     .await
                     .context("Failed to send history before")?;
+            }
+            ActorCommand::ClearHistory { channel } => {
+                self.database
+                    .clear_messages(self.state.id, &channel)
+                    .await?;
+
+                cmd.reply_tx.unwrap().send(CommandResponse::Ok).unwrap();
             }
             ActorCommand::GetChannelList => {
                 let label = if self.state.capabilities.labeled_response.enabled {

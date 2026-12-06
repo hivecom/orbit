@@ -75,6 +75,9 @@ pub enum ActorCommand {
         channel: String,
         before_msgid: String,
     },
+    ClearHistory {
+        channel: String,
+    },
     GetChannelList,
 }
 

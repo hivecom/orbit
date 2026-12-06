@@ -21,6 +21,12 @@ pub trait Database: fmt::Debug + Sized {
         channel: &str,
     ) -> impl Future<Output = Result<Vec<Message>, OrbitError>>;
 
+    fn clear_messages(
+        &mut self,
+        server_id: i32,
+        channel: &str,
+    ) -> impl Future<Output = Result<(), OrbitError>>;
+
     fn add_reaction(
         &mut self,
         msgid: &str,
