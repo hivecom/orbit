@@ -506,6 +506,7 @@ const showUserList = ref(false)
 
           /* TODO: hover effect */
           tr:has(.is-me),
+          tr:has(.is-keyword),
           tr.highlight-reply td {
             background-color: var(--color-bg-yellow-lowered);
           }

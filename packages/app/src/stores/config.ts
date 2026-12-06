@@ -1,6 +1,6 @@
 import { onKeyStroke, useLocalStorage, useMagicKeys, whenever } from "@vueuse/core"
 import { defineStore } from "pinia"
-import { effectScope, onBeforeUnmount, reactive, shallowRef } from "vue"
+import { computed, effectScope, onBeforeUnmount, reactive, shallowRef } from "vue"
 import type { KeyboardShortcuts, ShortcutCallback } from "../types/config"
 import { SETTINGS_KEY } from "../lib/constants"
 import { setColorTheme } from "@dolanske/vui"
@@ -8,18 +8,18 @@ import { setColorTheme } from "@dolanske/vui"
 const config = {
   appearance_global_theme: "dark",
   appearance_global_zen_enabled: false,
-  appearance_chat_colored_usernames: false,
+  appearance_chat_colored_usernames: true,
   appearance_chat_timestamps_enabled: true,
   appearance_chat_timestamps_format: "HH:mm:ss",
   appearance_chat_center_chat: true,
   appearance_chat_width: 100,
   appearance_chat_vertical_gap: 100,
-  appearance_chat_smooth_scroll: false,
+  appearance_chat_smooth_scroll: true,
   appearance_chat_show_send_button: false,
   appearance_chat_show_status_messages: true,
-  appearance_chat_image_max_height: 512,
+  appearance_chat_media_max_height: 400,
   appearance_chat_embed_enabled: true,
-  appearance_chat_keywords: [],
+  appearance_chat_keywords: [] as string[],
 }
 
 // NOTE: Keymap currently cannot be changed. We'll implement it once we have
@@ -88,11 +88,23 @@ export const useConfigStore = defineStore("config", () => {
     })
   }
 
+  // Compute keyword highlight regex when input updates
+  const chatKeywordPattern = computed(() => {
+    const words = options.value.appearance_chat_keywords.map((w) => w.trim()).filter(Boolean)
+    if (!words.length) return null
+    const alt = words
+      .map((str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .sort((a, b) => b.length - a.length)
+      .join("|")
+    return new RegExp(`(?<!\\w)(?:${alt})(?!\\w)`, "gi")
+  })
+
   return {
     init,
     initialized,
     options,
     onShortcut,
     keymap,
+    chatKeywordPattern,
   }
 })
