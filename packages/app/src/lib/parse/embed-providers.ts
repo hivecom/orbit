@@ -29,8 +29,8 @@ interface Provider {
 const VIDEO = "16 / 9"
 const PORTRAIT = "9 / 16"
 
-// LLM Disclosure: provider regex & build methods were generated using claude
-// and simplified & cleaned up
+// LLM Disclosure: provider regex & build methods were generated using claude -
+// then manually improved & cleaned up
 export const providers: Provider[] = [
   {
     name: "youtube",

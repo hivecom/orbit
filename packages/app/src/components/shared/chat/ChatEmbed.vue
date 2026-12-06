@@ -9,7 +9,9 @@ const props = defineProps<{
 const loaded = ref(false)
 
 onDeactivated(() => (loaded.value = false))
-// TODO: add "hide this" embed button - I feel like
+// TODO & REVIEW: add "hide this" embed button - can this be implemented right now?
+// Wouldn't hiding it show it again on next session? Or should we actually store
+// a hash of the message? Solution is too ambigious for now
 </script>
 
 <template>
