@@ -26,7 +26,7 @@ const searchActive = ref(false)
 const search = ref("")
 const searchRef = useTemplateRef("search")
 
-const sidebarRef = useTemplateRef("sidebar")
+const sidebarRef = useTemplateRef("sidebar")!
 
 onClickOutside(sidebarRef, () => (searchActive.value = false))
 

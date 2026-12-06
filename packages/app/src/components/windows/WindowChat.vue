@@ -80,7 +80,7 @@ let isAtBottom = true
 const showScrollDown = ref(false)
 
 // The window manager route is kept alive. While it is in the background the
-// scrolling is ignored to latest messages is ignored
+// scrolling to latest messages is ignored
 let isActive = true
 let lastScrollTop = 0
 

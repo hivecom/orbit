@@ -4,7 +4,7 @@ import GlobalChatExternalLink from "./GlobalChatExternalLink.vue"
 import GlobalChatImageGallery from "./GlobalChatImageGallery.vue"
 import GlobalChatChannelJoin from "./GlobalChatChannelJoin.vue"
 
-// Houses all components registered globally an always accessible
+// Houses all always-accesisble components registered globally
 </script>
 
 <template>

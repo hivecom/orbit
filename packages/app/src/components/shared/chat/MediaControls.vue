@@ -8,12 +8,12 @@ import type { MediaPlayer } from "../../../composables/useMediaPlayer"
 
 const props = defineProps<{
   player: MediaPlayer
-  // `video` controls overlay the media and only show on hover, `audio`
-  // controls are always visible
+  // video - controls overlay shows on hover
+  // audio - controls are always visible
   variant: "video" | "audio"
 }>()
 
-// The player object is created once by the parent, so destructuring keeps the refs
+// The player object is created once by the parent
 const { playing, elapsed, duration, elapsedPercent, volume, toggle, seek, toggleMute } = props.player
 
 // Mouse moving over the track

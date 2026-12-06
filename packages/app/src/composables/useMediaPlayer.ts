@@ -7,7 +7,7 @@ import { calculateVolumeLog } from "../lib/media"
  * into `MediaControls.vue` to render the track & control row.
  */
 export function useMediaPlayer(target: MaybeRefOrGetter<HTMLMediaElement | null | undefined>) {
-  // Play state
+  // Play & seek state
   const played = ref(false)
   const playing = ref(false)
   const elapsed = ref(0)
@@ -50,7 +50,7 @@ export function useMediaPlayer(target: MaybeRefOrGetter<HTMLMediaElement | null 
     duration.value = Number.isFinite(d) ? d : 0
   })
 
-  // Volume (0-100, applied logarithmically)
+  // Volume
   const volume = ref(100)
   const prevVolume = ref(0)
 
