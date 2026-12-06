@@ -11,6 +11,14 @@
 .o-chat-audio {
   display: block;
   max-width: 424px;
+  padding-top: var(--space-s);
+  border-radius: var(--border-radius-s);
+  border: 1px solid var(--color-border-weak);
+  background-color: var(--color-bg-medium);
+
+  audio {
+    display: none;
+  }
 }
 
 .o-chat-video {
@@ -28,7 +36,7 @@
   }
 
   &:hover {
-    .o-media-controls {
+    .o-media-controls.video {
       opacity: 1;
       transform: translateY(0);
     }
@@ -40,14 +48,18 @@
     left: 50%;
     transform: translate(-50%, -50%);
   }
+}
 
-  .o-media-controls {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xxs);
+/* Shared track & control row used by both video and audio */
+.o-media-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  padding-inline: var(--space-s);
+  padding-bottom: var(--space-xxxs);
+
+  &.video {
     position: absolute;
-    padding-inline: var(--space-s);
-    padding-bottom: var(--space-xxxs);
     padding-top: var(--space-xl);
     bottom: 0;
     z-index: 2;
@@ -59,79 +71,78 @@
     transition:
       opacity var(--transition),
       transform var(--transition);
+  }
 
-    .o-media-track {
-      width: 100%;
-      height: 4px;
-      position: relative;
-      background-color: var(--color-bg-raised);
-      border-radius: var(--border-radius-pill);
-      cursor: pointer;
+  .o-media-track {
+    width: 100%;
+    height: 4px;
+    position: relative;
+    background-color: var(--color-bg-raised);
+    border-radius: var(--border-radius-pill);
+    cursor: pointer;
 
-      /* Bigger hit area without changing how the bar looks */
-      &::before {
-        content: "";
-        position: absolute;
-        inset: -6px 0;
-      }
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -6px 0;
+    }
 
-      &.hovering {
-        .o-media-track-timestamp {
-          display: block;
-        }
-      }
-
-      .o-media-track-progress {
-        background-color: var(--color-accent);
-        border-radius: var(--border-radius-pill);
-        left: 0;
-        top: 0;
-        bottom: 0;
-        position: absolute;
-        pointer-events: none;
-      }
-
+    &.hovering {
       .o-media-track-timestamp {
-        display: none;
-        position: absolute;
-        bottom: 12px;
-        padding: var(--space-xxs) var(--space-xs);
-        background-color: var(--color-bg-raised);
-        color: var(--color-text);
-        font-size: var(--font-size-s);
-        transform: translateX(-50%);
-        white-space: nowrap;
-        pointer-events: none;
-        border-radius: var(--border-radius-m);
-        border: 1px solid var(--color-border-weak);
+        display: block;
       }
     }
 
-    .o-media-control-row {
-      display: flex;
-      align-items: center;
+    .o-media-track-progress {
+      background-color: var(--color-accent);
+      border-radius: var(--border-radius-pill);
+      left: 0;
+      top: 0;
+      bottom: 0;
+      position: absolute;
+      pointer-events: none;
+    }
 
-      .vui-slider {
+    .o-media-track-timestamp {
+      display: none;
+      position: absolute;
+      bottom: 12px;
+      padding: var(--space-xxs) var(--space-xs);
+      background-color: var(--color-bg-raised);
+      color: var(--color-text);
+      font-size: var(--font-size-s);
+      transform: translateX(-50%);
+      white-space: nowrap;
+      pointer-events: none;
+      border-radius: var(--border-radius-m);
+      border: 1px solid var(--color-border-weak);
+    }
+  }
+
+  .o-media-control-row {
+    display: flex;
+    align-items: center;
+
+    .vui-slider {
+      cursor: col-resize;
+      width: 64px;
+      margin-inline: var(--space-m);
+
+      .vui-slider-handle {
         cursor: col-resize;
-        width: 64px;
-        margin-inline: var(--space-m);
-
-        .vui-slider-handle {
-          cursor: col-resize;
-          border-color: var(--color-accent);
-        }
+        border-color: var(--color-accent);
       }
+    }
 
-      .o-media-timestamp {
+    .o-media-timestamp {
+      font-size: var(--font-size-xs);
+      color: var(--color-text-lighter);
+
+      span {
         font-size: var(--font-size-xs);
-        color: var(--color-text-lighter);
-
-        span {
-          font-size: var(--font-size-xs);
-          color: var(--color-text);
-          font-weight: var(--font-weight-semibold);
-          font-variant-numeric: tabular-nums;
-        }
+        color: var(--color-text);
+        font-weight: var(--font-weight-semibold);
+        font-variant-numeric: tabular-nums;
       }
     }
   }
