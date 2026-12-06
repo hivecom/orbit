@@ -28,7 +28,10 @@ const searchRef = useTemplateRef("search")
 
 const sidebarRef = useTemplateRef("sidebar")!
 
-onClickOutside(sidebarRef, () => (searchActive.value = false))
+onClickOutside(
+  () => sidebarRef.value?.$el,
+  () => (searchActive.value = false),
+)
 
 watch(searchActive, (is) => {
   if (!is) {

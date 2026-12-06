@@ -6,7 +6,7 @@
   "scripts": {
     "test": "vp run -r test",
     "build:wasm": "vp run --filter core build",
-    "check": "vp run build:wasm && vp check",
+    "check": "vp run build:wasm && vp check && vp run -r type-check",
     "ready": "vp run check && vp run -r test && vp run -r build",
     "prepare": "vp config",
     "dev": "vp run web#dev",
