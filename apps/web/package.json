@@ -7,6 +7,7 @@
     "dev": "vp run core#build && vp dev",
     "dev:core": "./dev.sh",
     "build": "vue-tsc -b && vp build",
+    "type-check": "vue-tsc -b",
     "preview": "vp preview"
   },
   "dependencies": {

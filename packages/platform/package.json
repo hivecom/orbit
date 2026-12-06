@@ -12,6 +12,7 @@
   },
   "scripts": {
     "build": "vue-tsc -b",
+    "type-check": "vue-tsc -b",
     "test": "vp test"
   },
   "dependencies": {
