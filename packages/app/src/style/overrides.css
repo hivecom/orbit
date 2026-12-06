@@ -93,3 +93,13 @@
 .vui-accordion.is-card {
   background-color: var(--color-bg);
 }
+
+.vui-slider {
+  background-color: var(--color-bg-accent-raised);
+
+  .vui-slider-handle {
+    border-width: 2px;
+    border-color: var(--color-text-lighter);
+    background-color: var(--color-border);
+  }
+}

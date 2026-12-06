@@ -8,6 +8,122 @@
   }
 }
 
+.o-chat-audio {
+  display: block;
+  max-width: 424px;
+}
+
+.o-chat-video {
+  display: block;
+  border-radius: var(--border-radius-s);
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  height: fit-content;
+
+  video {
+    display: block;
+    max-width: 680px;
+  }
+
+  &:hover {
+    .o-media-controls {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .o-video-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .o-media-controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xxs);
+    position: absolute;
+    padding-inline: var(--space-s);
+    padding-bottom: var(--space-xxxs);
+    padding-top: var(--space-xl);
+    bottom: 0;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    transform: translateY(10px);
+    opacity: 0;
+    background: linear-gradient(180deg, transparent, rgba(12, 12, 12, 0.6) 30%, rgba(12, 12, 12, 0.8) 50%);
+    transition:
+      opacity var(--transition),
+      transform var(--transition);
+
+    .o-media-track {
+      width: 100%;
+      height: 4px;
+      position: relative;
+      background-color: var(--color-bg-raised);
+      border-radius: var(--border-radius-pill);
+
+      &.hovering {
+        .o-media-timestamp {
+          display: block;
+        }
+      }
+
+      .o-media-track-progress {
+        background-color: var(--color-accent);
+        border-radius: var(--border-radius-pill);
+        left: 0;
+        top: 0;
+        bottom: 0;
+        position: absolute;
+        pointer-events: none;
+      }
+
+      .o-media-track-timestamp {
+        display: none;
+        position: absolute;
+        bottom: 8px;
+        padding: 2px;
+        background-color: var(--color-bg-raised);
+        color: var(--color-text);
+        font-size: var(--font-size-s);
+      }
+    }
+
+    .o-media-control-row {
+      display: flex;
+      align-items: center;
+
+      .vui-slider {
+        cursor: col-resize;
+        width: 64px;
+        margin-inline: var(--space-m);
+
+        .vui-slider-handle {
+          cursor: col-resize;
+          border-color: var(--color-accent);
+        }
+      }
+
+      .o-media-timestamp {
+        font-size: var(--font-size-xs);
+        color: var(--color-text-lighter);
+
+        span {
+          font-size: var(--font-size-xs);
+          color: var(--color-text);
+          font-weight: var(--font-weight-semibold);
+          font-variant-numeric: tabular-nums;
+        }
+      }
+    }
+  }
+}
+
 .o-chat-img {
   display: block;
   cursor: pointer;
@@ -28,6 +144,7 @@
   font-size: inherit;
   font: inherit;
   padding: 0 3px;
+  margin-inline: -3px;
   font-weight: var(--font-weight-bold);
   position: relative;
   z-index: 1;
@@ -45,6 +162,14 @@
 
   &.is-channel {
     cursor: pointer;
+  }
+
+  &.is-keyword {
+    color: var(--color-text-purple);
+
+    &:after {
+      background-color: var(--color-text-purple);
+    }
   }
 
   &.is-me {

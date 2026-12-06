@@ -1,6 +1,8 @@
 import DOMPurify from "dompurify"
 import { h, ref, useId, type VNode } from "vue"
 import ChatImage from "../../components/shared/chat/ChatImage.vue"
+import ChatAudio from "../../components/shared/chat/ChatAudio.vue"
+import ChatVideo from "../../components/shared/chat/ChatVideo.vue"
 import ChatExternalLink from "../../components/shared/chat/ChatExternalLink.vue"
 import ChatMention from "../../components/shared/chat/ChatMention.vue"
 import type { Channel } from "core/types"
@@ -10,6 +12,12 @@ import ChatChannel from "../../components/shared/chat/ChatChannel.vue"
 import { getEmbed } from "./embed-providers.ts"
 import ChatEmbed from "../../components/shared/chat/ChatEmbed.vue"
 import { useConfigStore } from "../../stores/config.ts"
+
+// If a link to an orbit server/channel/voice is pasted as a full URL, we should format them
+// and treat them the same as if someone pasted them as `#chanel` etc.
+// TODO: [internal] server links
+// TODO: [internal] voice links
+// TODO: [internal] channel links
 
 export const ALLOWED_TAGS = ["a", "b", "blockquote", "br", "code", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "i", "img", "li", "ol", "p", "pre", "strong", "sub", "sup", "table", "tbody", "td", "tfoot", "th", "thead", "tr", "ul"]
 export const ALLOWED_ATTR = ["href", "title", "colspan", "rowspan", "dir", "class"]
@@ -42,17 +50,6 @@ const rules: Rule[] = [
   },
 ]
 
-// TODO: To highlight something manually, we can create a new rule and provide user config inputs
-
-// function highlightRule(words: string[]): Rule | null {
-//   if (!words.length) return null
-//   const alt = words.map(escapeRegExp).sort((a, b) => b.length - a.length).join('|')
-//   return {
-//     pattern: new RegExp(`(?<!\\w)(?:${alt})(?!\\w)`, 'gi'),
-//     render: (m) => highlightToNode(m[0]),
-//   }
-// }
-
 /**
  * Parser is used to convert chunks of plain irc messages into interactive UI
  * elements. Such as links, embed images or mentions. If messag does not contain
@@ -79,11 +76,23 @@ function splitAndAssignComponents(text: string, server: ServerWithGroupedChannel
     server,
   }
 
+  // Collect highlight keywords
+  const pattern = useConfigStore().chatKeywordPattern
+  const activeRules = pattern
+    ? [
+        ...rules,
+        {
+          pattern,
+          render: (m) => h("span", { class: "o-chat-mention is-keyword" }, m[0]),
+        } as Rule,
+      ]
+    : rules
+
   // Collect rule hits. Preserve their priority in case two rules match the
   // exact same string (shouldn't happen)
   const hits: Hit[] = []
 
-  rules.forEach((rule, priority) => {
+  activeRules.forEach((rule, priority) => {
     for (const match of text.matchAll(rule.pattern)) {
       hits.push({
         start: match.index,
@@ -133,31 +142,23 @@ export function parseMessage(text: string | null, server: ServerWithGroupedChann
  */
 
 const RGX_IMAGE = /(gif|jpe?g|tiff?|png|webp|bmp)$/i
-const RGX_VIDEO = /(mp4|webpm)$/i
+const RGX_VIDEO = /(mp4|webm)$/i
 const RGX_AUDIO = /(mp3|wav|ogg)$/i
 
 // Converts URL into components based on the file extension. If links pass
 // through, they're checked against a list of general embed providers
 function parseUrlNode(url: string, galleryId: string): Child {
-  // If a link to an orbit server/channel/voice is pasted as a full URL, we should format them
-  // and treat them the same as if someone pasted them as `#chanel` etc.
-  // TODO: [internal] server links
-  // TODO: [internal] voice links
-  // TODO: [internal] channel links
   if (RGX_IMAGE.test(url)) {
     // Append a gallery id to all images within a gallery
     return h(ChatImage, { src: url, "data-gallery-id": galleryId })
   }
 
-  // TODO: style better
   if (RGX_AUDIO.test(url)) {
-    return h("audio", { controls: true, src: url })
+    return h(ChatAudio, { src: url })
   }
 
-  // TODO: style better
-  const video = url.match(RGX_VIDEO)
-  if (video) {
-    return h("video", { controls: true }, [h("source", { src: url, type: `video/${video[0]}` })])
+  if (RGX_VIDEO.test(url)) {
+    return h(ChatVideo, { src: url })
   }
 
   // Iterate over generic embed provider list and embed those manually

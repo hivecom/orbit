@@ -27,6 +27,6 @@ function handle(event: MouseEvent) {
 
 <template>
   <button @click="handle" class="o-chat-img">
-    <img :src="props.src" alt="Chat Image" :style="{ 'max-height': config.options.appearance_chat_image_max_height + 'px' }" />
+    <img :src="props.src" alt="Chat Image" :style="{ 'max-height': config.options.appearance_chat_media_max_height + 'px' }" />
   </button>
 </template>
