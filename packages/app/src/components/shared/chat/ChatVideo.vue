@@ -23,34 +23,28 @@ const elapsed = ref(0)
 const duration = ref(0)
 
 function toggle() {
-  if (!video.value) return
+  const el = video.value
+  if (!el) return
 
-  if (playing.value) {
-    video.value.pause()
-    playing.value = false
-  } else {
+  if (el.paused || el.ended) {
     played.value = true
-    video.value.play()
-    playing.value = true
+    el.play().catch(() => {})
+  } else {
+    el.pause()
   }
 }
 
+useEventListener(video, "play", () => (playing.value = true))
+useEventListener(video, "pause", () => (playing.value = false))
 useEventListener(video, "timeupdate", () => {
   if (video.value) {
     elapsed.value = video.value.currentTime
   }
 })
 
-useEventListener(video, "ended", () => {
-  if (video.value) {
-    playing.value = false
-  }
-})
-
-useEventListener(video, "loadedmetadata", () => {
-  if (video.value) {
-    duration.value = video.value.duration
-  }
+useEventListener(video, ["loadedmetadata", "durationchange"], () => {
+  const d = video.value?.duration ?? 0
+  duration.value = Number.isFinite(d) ? d : 0
 })
 
 // Volume
@@ -70,7 +64,7 @@ const prevVolume = ref(0)
 
 function toggleMute() {
   if (volume.value === 0) {
-    volume.value = prevVolume.value
+    volume.value = prevVolume.value || 100
   } else {
     prevVolume.value = volume.value
     volume.value = 0
@@ -83,45 +77,35 @@ const elapsedPercent = computed(() => {
 })
 
 const hoveringTrack = ref(false)
-const hoveringTimestamp = ref(0)
-const hoveringPos = ref(0)
+const hoverRatio = ref(0)
+const hoveringTimestamp = computed(() => duration.value * hoverRatio.value)
 
-const canvasLeft = ref(0)
-const canvasWidth = ref(0)
+function getTrackRatio(event: MouseEvent) {
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  if (!rect.width) return 0
 
-watch(
-  video,
-  (target) => {
-    if (!target) return
-    const { width, left } = target.getBoundingClientRect()
-    canvasLeft.value = left
-    canvasWidth.value = width
-  },
-  { flush: "post", immediate: true },
-)
-
-function getMouseAudioTimestamp() {
-  return duration.value * (((100 / canvasWidth.value) * hoveringPos.value) / 100)
+  return Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width))
 }
 
 function handleMouseMove(event: MouseEvent) {
-  hoveringPos.value = event.clientX - canvasLeft.value
-  hoveringTimestamp.value = getMouseAudioTimestamp()
+  hoverRatio.value = getTrackRatio(event)
 }
 
-function jump() {
-  if (video.value) {
-    video.value.currentTime = getMouseAudioTimestamp()
-  }
+function jump(event: MouseEvent) {
+  if (!video.value || !duration.value) return
+
+  const time = duration.value * getTrackRatio(event)
+  video.value.currentTime = time
+  elapsed.value = time
 }
 </script>
 
 <template>
   <div class="o-chat-video">
-    <div class="o-media-controls" v-if="video?.played">
+    <div class="o-media-controls" v-if="played">
       <div class="o-media-track" @mousemove="handleMouseMove" @click="jump" @mouseenter="hoveringTrack = true" @mouseleave="hoveringTrack = false" :class="{ hovering: hoveringTrack }">
         <div class="o-media-track-progress" :style="{ width: elapsedPercent + '%' }" />
-        <span class="o-media-track-timestamp" :style="{ left: elapsedPercent + '%' }">{{ formatMediaTimestamp(hoveringTimestamp) }}</span>
+        <span class="o-media-track-timestamp" :style="{ left: hoverRatio * 100 + '%' }">{{ formatMediaTimestamp(hoveringTimestamp) }}</span>
       </div>
 
       <div class="o-media-control-row">
