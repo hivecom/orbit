@@ -43,6 +43,10 @@ export const useIrcStore = defineStore("irc", () => {
     }) as ServerWithGroupedChannels[]
   })
 
+  function getServerWithChannels(serverId: number) {
+    return serversWithChannels.value.find((server) => server.id === serverId)
+  }
+
   function filterServersWithChannels(search: string) {
     if (!search) return serversWithChannels.value
 
@@ -254,6 +258,7 @@ export const useIrcStore = defineStore("irc", () => {
 
     // Servers containing channels list & filtering
     serversWithChannels,
+    getServerWithChannels,
     filterServersWithChannels,
   }
 })

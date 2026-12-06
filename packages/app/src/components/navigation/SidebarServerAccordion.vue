@@ -120,7 +120,9 @@ async function leave(channelId: string) {
 
 <style>
 .o-sidebar-server-info {
-  width: 256px;
+  width: 292px;
+  max-height: 600px;
+  overflow-y: auto;
 }
 
 .o-server-btn {

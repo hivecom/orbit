@@ -38,3 +38,4 @@ dist-ssr
 # Auto generated wasm-pack output
 /packages/core/core-wasm/pkg/*
 !/packages/core/core-wasm/pkg/core_wasm.d.ts
+.vitest/

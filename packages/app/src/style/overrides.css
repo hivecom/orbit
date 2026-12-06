@@ -1,5 +1,4 @@
 /* Vui related style overrides */
-
 :root {
   --font-size-xxs: calc(1.1 * var(--vui-font-unit));
   --font-size-xs: calc(1.175 * var(--vui-font-unit));
@@ -32,6 +31,12 @@
 /* Theme */
 :root {
   --dark-color-accent: #93efd8;
+
+  --light-color-accent: #51e5c0;
+  /* --light-color-border-weak: #e9e9e9; */
+
+  --light-color-bg-raised: #ececec;
+  --light-color-bg-medium: #f9f9f9;
 }
 
 /* Vui component overrides */
@@ -87,4 +92,14 @@
 
 .vui-accordion.is-card {
   background-color: var(--color-bg);
+}
+
+.vui-slider {
+  background-color: var(--color-bg-accent-raised);
+
+  .vui-slider-handle {
+    border-width: 2px;
+    border-color: var(--color-text-lighter);
+    background-color: var(--color-border);
+  }
 }

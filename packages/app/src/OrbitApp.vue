@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { RouterView, useRoute } from "vue-router"
+import { KeepAlive } from "vue"
 import "./style/index.css"
 import Sidebar from "./components/navigation/Sidebar.vue"
-import { Flex, Spinner, Toasts } from "@dolanske/vui"
+import { Flex, Spinner } from "@dolanske/vui"
 import { useAppStateStore } from "./stores/app-state.ts"
+import Globals from "./components/globals/Globals.vue"
 
 // The main App entrypoint for orbit. It replaces the usual `App.vue` with an
 // exportable component consumed by target applications (desktop/mobile/web).
@@ -24,7 +26,11 @@ const route = useRoute()
     <Sidebar />
     <main class="o-main">
       <div class="o-wrap" :class="{ bordered: !route.path.startsWith('/wm') }">
-        <RouterView />
+        <RouterView v-slot="{ Component }">
+          <KeepAlive include="RouteWindowManager">
+            <component :is="Component" />
+          </KeepAlive>
+        </RouterView>
       </div>
     </main>
   </div>
@@ -35,7 +41,7 @@ const route = useRoute()
     <Spinner />
   </Flex>
 
-  <Toasts placement="top-end" />
+  <Globals />
 </template>
 
 <style>

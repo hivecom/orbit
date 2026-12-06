@@ -1,23 +1,27 @@
 <script setup lang="ts">
 import { type WindowAndLocation, type WindowChat } from "../../lib/windows"
-import { useIrcStore } from "../../stores/irc"
+import { useIrcStore, type ServerWithGroupedChannels } from "../../stores/irc"
 import Composer from "../shared/composer/Composer.vue"
-import { Accordion, Avatar, Button, DropdownItem, Flex, Grid } from "@dolanske/vui"
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue"
+import { Accordion, Avatar, Button, DropdownItem, Flex, Grid, Tooltip } from "@dolanske/vui"
+import { computed, nextTick, onActivated, onDeactivated, onMounted, ref, useTemplateRef, watch } from "vue"
 import { useEventListener, useResizeObserver, useThrottleFn } from "@vueuse/core"
 import { IRC_UNKNOWN_CHANNEL, IRC_UNKNOWN_SERVER } from "../../lib/constants.ts"
 import { useIRCJoinChannel } from "../../composables/useIRCJoinChannel.ts"
 import { useDateFormatter } from "../../lib/date.ts"
 import { useConfigStore } from "../../stores/config.ts"
 import { getServerInitials } from "../../lib/format.ts"
-import { IconArrowDownLinear, IconUsersGroupRoundedLinear } from "@iconify-prerendered/vue-solar"
+import { IconArrowDownLinear, IconReply2Linear, IconUsersGroupRoundedLinear } from "@iconify-prerendered/vue-solar"
 import { getUserColorStyle } from "../../lib/color.ts"
 import ChatUserList from "../shared/user/ChatUserList.vue"
+import { useUserStore } from "../../stores/user.ts"
+import ChatParsedMessage from "../shared/chat/ChatParsedMessage.vue"
+import type { Channel } from "core/types"
 
 const props = defineProps<WindowAndLocation<WindowChat>>()
 const irc = useIrcStore()
 const config = useConfigStore()
 const format = useDateFormatter()
+const user = useUserStore()
 
 // Get all messages per this channel. Setting to hide status message optionally filters them out
 const messages = computed(() => {
@@ -29,7 +33,8 @@ const messages = computed(() => {
 })
 
 // Channel related information
-const channel = computed(() => irc.getServerChannel(props.serverId, props.channelId))
+const channel = computed(() => irc.getServerChannel(props.serverId, props.channelId) as Channel)
+const server = computed(() => irc.getServerWithChannels(props.serverId) as ServerWithGroupedChannels)
 
 // Send a message & handle scroll
 async function sendMessage(message: string) {
@@ -74,8 +79,25 @@ let forceScroll = false
 let isAtBottom = true
 const showScrollDown = ref(false)
 
+// The window manager route is kept alive. While it is in the background the
+// scrolling is ignored to latest messages is ignored
+let isActive = true
+let lastScrollTop = 0
+
+onDeactivated(() => {
+  isActive = false
+})
+
+onActivated(() => {
+  const el = scrollContainer.value
+  if (el) el.scrollTop = isAtBottom ? el.scrollHeight : lastScrollTop
+  isActive = true
+})
+
 const throttledScrollCheck = useThrottleFn(
-  async (event: Event) => {
+  async (event: MouseEvent) => {
+    if (!isActive) return
+
     const target = event.target as HTMLElement
     if (target.scrollTop <= SCROLL_THRESHOLD && !scrollLoading.value) {
       scrollLoading.value = true
@@ -92,6 +114,7 @@ const throttledScrollCheck = useThrottleFn(
       scrollLoading.value = false
     }
 
+    lastScrollTop = target.scrollTop
     isAtBottom = Math.ceil(target.scrollTop + target.clientHeight) >= target.scrollHeight - BOTTOM_SCROLL_THRESHOLD
 
     if (target.scrollTop + target.clientHeight < target.scrollHeight - SCROLL_DOWN_THRESHOLD) {
@@ -103,6 +126,8 @@ const throttledScrollCheck = useThrottleFn(
   100,
   true,
 )
+
+watch(channel, () => (showScrollDown.value = false))
 
 useEventListener(scrollContainer, "scroll", throttledScrollCheck)
 
@@ -244,7 +269,10 @@ const showUserList = ref(false)
 
         <div class="o-table-scroll-container" ref="chatScrollContainer">
           <table class="o-msg-table">
+            <!-- TODO: expand memo when reactions come in - anything that can dynamically update a message should be here -->
+            <!-- v-memo="[message.text?.edited]" -->
             <template v-for="message in messages" :key="message.metadata.msgid">
+              <!-- Date splitter -->
               <tr v-if="dateIds.has(message.metadata.msgid)" class="msg-date-splitter">
                 <td colspan="4">
                   <svg width="20" height="44" viewBox="0 0 20 44" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -256,11 +284,33 @@ const showUserList = ref(false)
                   </svg>
                 </td>
               </tr>
-              <tr>
-                <td class="msg-timestamp" v-if="config.options.appearance_chat_timestamps_enabled">{{ format.chatTimestamp(message.metadata.server_time) }}</td>
+              <!-- Reply row -->
+              <tr class="msg-reply" v-if="message.text?.reply">
+                <td></td>
+                <td></td>
+                <td :style="getUserColorStyle(message.text.reply.username!)">
+                  <IconReply2Linear />
+                  <span>{{ message.text.reply.username }}:</span>
+                  <p>{{ message.text.reply.text }}</p>
+                </td>
+              </tr>
+              <!-- Message content row -->
+              <tr :class="{ 'highlight-reply': message.text?.reply && message.text.reply.username === user.me.displayName }">
+                <td class="msg-timestamp" v-if="config.options.appearance_chat_timestamps_enabled">
+                  <Tooltip :enter-delay="1000">
+                    <div>
+                      {{ format.chatTimestamp(message.metadata.server_time) }}
+                    </div>
+                    <template #tooltip>
+                      <p style="width: 180px" class="text-center text-s">
+                        {{ format.dateTime(message.metadata.server_time) }}
+                      </p>
+                    </template>
+                  </Tooltip>
+                </td>
                 <td class="msg-username user-color" :style="getUserColorStyle(message.metadata.user)">{{ message.metadata.user }}</td>
                 <td class="msg-content" :class="{ status: message.metadata.message_type !== 'Privmsg' }">
-                  <template v-if="message.metadata.message_type === 'Privmsg'">{{ message.text?.content }} </template>
+                  <ChatParsedMessage v-if="message.metadata.message_type === 'Privmsg'" :content="message.text!.content" :channel :server />
                   <template v-else-if="message.metadata.message_type === 'Join'"> joined </template>
                   <template v-else-if="message.metadata.message_type === 'Part'"> left </template>
                   <template v-else> quit </template>
@@ -427,8 +477,48 @@ const showUserList = ref(false)
             }
           }
 
-          tr:not(.msg-date-splitter):hover td {
-            background-color: var(--color-bg);
+          .msg-reply {
+            td {
+              padding-left: var(--space-xs);
+
+              svg,
+              span,
+              p {
+                display: inline-block;
+                vertical-align: middle;
+                font-size: var(--font-size-xs);
+                opacity: 0.7;
+              }
+
+              span {
+                margin-inline: var(--space-xxs);
+                color: var(--user-color);
+              }
+
+              svg {
+                color: var(--user-color);
+                display: inline-block;
+                vertical-align: middle;
+                transform: scale(-1);
+              }
+            }
+          }
+
+          /* TODO: hover effect */
+          tr:has(.is-me),
+          tr:has(.is-keyword),
+          tr.highlight-reply td {
+            background-color: var(--color-bg-yellow-lowered);
+          }
+
+          tr:not(.msg-date-splitter):hover {
+            td {
+              background-color: var(--color-bg);
+            }
+
+            &.highlight-reply td {
+              background-color: var(--color-bg-yellow);
+            }
           }
 
           td {
@@ -449,8 +539,6 @@ const showUserList = ref(false)
             }
 
             &.msg-username {
-              /* --user-color: var(--color-text-light);
-              color: var(--user-color); */
               padding-right: var(--space-xs);
               padding-left: var(--space-xs);
             }
