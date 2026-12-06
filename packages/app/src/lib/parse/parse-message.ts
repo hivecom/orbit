@@ -141,9 +141,10 @@ export function parseMessage(text: string | null, server: ServerWithGroupedChann
  * Individual parsing functions
  */
 
-const RGX_IMAGE = /(gif|jpe?g|tiff?|png|webp|bmp)$/i
-const RGX_VIDEO = /(mp4|webm)$/i
-const RGX_AUDIO = /(mp3|wav|ogg)$/i
+// Extension must be preceded by `.` or `/` and may be followed by a query string or hash
+const RGX_IMAGE = /[./](a?png|jpe?g|gif|webp|avif|svg|bmp|ico)(?:[?#].*)?$/i
+const RGX_VIDEO = /[./](mp4|m4v|webm|mov|ogv|mkv)(?:[?#].*)?$/i
+const RGX_AUDIO = /[./](mp3|wav|ogg|oga|opus|flac|m4a|aac|weba)(?:[?#].*)?$/i
 
 // Converts URL into components based on the file extension. If links pass
 // through, they're checked against a list of general embed providers
