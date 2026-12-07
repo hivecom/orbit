@@ -35,6 +35,7 @@
     max-width: 680px;
   }
 
+  &:has(:focus),
   &:hover {
     .o-media-controls.video {
       opacity: 1;
