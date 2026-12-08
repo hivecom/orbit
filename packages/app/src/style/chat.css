@@ -225,6 +225,9 @@
     width: 100%;
     max-width: 424px;
 
+    /* Arbitrary height limit just to catch edge cases. A 100000px image thats 10px wide would be super funny tho */
+    max-height: 800px;
+
     opacity: 0;
     transition: opacity var(--transition);
   }
