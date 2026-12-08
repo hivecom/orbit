@@ -1,4 +1,3 @@
-import DOMPurify from "dompurify"
 import { h, ref, useId, type VNode } from "vue"
 import ChatImage from "../../components/shared/chat/ChatImage.vue"
 import ChatAudio from "../../components/shared/chat/ChatAudio.vue"
@@ -18,9 +17,6 @@ import { useConfigStore } from "../../stores/config.ts"
 // TODO: [internal] server links
 // TODO: [internal] voice links
 // TODO: [internal] channel links
-
-export const ALLOWED_TAGS = ["a", "b", "blockquote", "br", "code", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "i", "img", "li", "ol", "p", "pre", "strong", "sub", "sup", "table", "tbody", "td", "tfoot", "th", "thead", "tr", "ul"]
-export const ALLOWED_ATTR = ["href", "title", "colspan", "rowspan", "dir", "class"]
 
 type Child = VNode | string
 
@@ -130,12 +126,8 @@ function splitAndAssignComponents(text: string, server: ServerWithGroupedChannel
 export function parseMessage(text: string | null, server: ServerWithGroupedChannels, channel: Channel): Child[] {
   if (!text) return []
 
-  const sanitized = DOMPurify.sanitize(text, {
-    ALLOWED_TAGS,
-    ALLOWED_ATTR,
-  })
-
-  return splitAndAssignComponents(sanitized, server, channel)
+  const sanitized = new DOMParser().parseFromString(text, "text/html")
+  return splitAndAssignComponents(sanitized.body.textContent, server, channel)
 }
 
 /**
