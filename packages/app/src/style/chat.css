@@ -236,6 +236,11 @@
     }
   }
 
+  &.bluesky iframe {
+    /* Custom radius for bsky */
+    border-radius: 32px;
+  }
+
   &.giphy iframe {
     width: auto;
   }

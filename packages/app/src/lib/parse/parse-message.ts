@@ -45,7 +45,8 @@ const rules: Rule[] = [
     render: (match, { channel }) => parseMentionNode(match[0], channel),
   },
   {
-    pattern: /(?<![\w#])#[a-z0-9_]{2,32}\b/gi,
+    // oxlint-disable-next-line no-control-regex
+    pattern: /(?<![\w#&])#[^\s,:\x07<>"'`]+(?<![.;!?)\]}'"])/g,
     render: (match, { server }) => parseChannelNode(match[0], server),
   },
 ]
@@ -167,7 +168,7 @@ function parseUrlNode(url: string, galleryId: string): Child {
   const config = useConfigStore()
 
   if (embed && config.options.appearance_chat_embed_enabled) {
-    return h(ChatEmbed, { embed })
+    return h(ChatEmbed, { url, embed })
   }
 
   // Default back to <a /> if link was not caught or doesn't have a custom
