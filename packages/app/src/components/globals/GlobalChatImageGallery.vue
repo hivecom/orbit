@@ -53,7 +53,7 @@ function download() {}
     }"
   >
     <div class="o-global-chat-image-gallery">
-      <img :src="images[activeIndex]" alt="Large image" />
+      <img :src="images[activeIndex] ?? messageModalState?.data.src" alt="Large image" />
     </div>
 
     <template #footer>
