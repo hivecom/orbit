@@ -124,10 +124,9 @@ function splitAndAssignComponents(text: string, server: ServerWithGroupedChannel
 // Sanitizes the message. Return it as a node hierarchy that is then walked and
 // parsed based on if the node is just text node or not
 export function parseMessage(text: string | null, server: ServerWithGroupedChannels, channel: Channel): Child[] {
-  if (!text) return []
+  if (!text || text.trim().length === 0) return []
 
-  const sanitized = new DOMParser().parseFromString(text, "text/html")
-  return splitAndAssignComponents(sanitized.body.textContent, server, channel)
+  return splitAndAssignComponents(text, server, channel)
 }
 
 /**
