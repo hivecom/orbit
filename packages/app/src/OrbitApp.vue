@@ -3,7 +3,7 @@ import { RouterView, useRoute } from "vue-router"
 import { KeepAlive } from "vue"
 import "./style/index.css"
 import Sidebar from "./components/navigation/Sidebar.vue"
-import { Flex, Spinner } from "@dolanske/vui"
+import { ContextMenu, Flex, Spinner } from "@dolanske/vui"
 import { useAppStateStore } from "./stores/app-state.ts"
 import Globals from "./components/globals/Globals.vue"
 
@@ -22,18 +22,20 @@ const route = useRoute()
     <p>{{ appState.globalError }}</p>
   </Flex>
 
-  <div class="o-root vui-sidebar-layout" v-else-if="!appState.initialized">
-    <Sidebar />
-    <main class="o-main">
-      <div class="o-wrap" :class="{ bordered: !route.path.startsWith('/wm') }">
-        <RouterView v-slot="{ Component }">
-          <KeepAlive include="RouteWindowManager">
-            <component :is="Component" />
-          </KeepAlive>
-        </RouterView>
-      </div>
-    </main>
-  </div>
+  <ContextMenu v-else-if="!appState.initialized">
+    <div class="o-root vui-sidebar-layout">
+      <Sidebar />
+      <main class="o-main">
+        <div class="o-wrap" :class="{ bordered: !route.path.startsWith('/wm') }">
+          <RouterView v-slot="{ Component }">
+            <KeepAlive include="RouteWindowManager">
+              <component :is="Component" />
+            </KeepAlive>
+          </RouterView>
+        </div>
+      </main>
+    </div>
+  </ContextMenu>
 
   <Flex x-center y-center v-else class="o-fullscreen-loading" column gap="s">
     <h3>Initializing Orbit</h3>

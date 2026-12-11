@@ -2,7 +2,7 @@
 import { type WindowAndLocation, type WindowChat } from "../../lib/windows"
 import { useIrcStore, type ServerWithGroupedChannels } from "../../stores/irc"
 import Composer from "../shared/composer/Composer.vue"
-import { Accordion, Avatar, Button, DropdownItem, Flex, Grid, Tooltip } from "@dolanske/vui"
+import { Accordion, Avatar, Button, DropdownItem, Flex, Grid, Tooltip, type ContextMenuItem } from "@dolanske/vui"
 import { computed, nextTick, onActivated, onDeactivated, onMounted, ref, useTemplateRef, watch } from "vue"
 import { useEventListener, useResizeObserver, useThrottleFn } from "@vueuse/core"
 import { IRC_UNKNOWN_CHANNEL, IRC_UNKNOWN_SERVER } from "../../lib/constants.ts"
@@ -214,6 +214,9 @@ const dateIds = computed(() => {
 
 // UI settings
 const showUserList = ref(false)
+
+// Context menu setup
+const contextMenu: ContextMenuItem[] = [{ type: "label", label: "Split" }]
 </script>
 
 <template>
@@ -328,6 +331,7 @@ const showUserList = ref(false)
     </div>
   </div>
 </template>
+
 <style scoped>
 .o-window-chat {
   display: grid;
