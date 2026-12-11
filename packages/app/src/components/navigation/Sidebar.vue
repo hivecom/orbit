@@ -13,6 +13,8 @@ import SidebarServerAccordion from "./SidebarServerAccordion.vue"
 // TODO: mobile functionality & swipe - gets rid of the mini version and instead completely hides or opens it
 // TODO: any missing features I can't think about rn
 // TODO: we should track how many messages were in each channel when users last visited them and somehow display if the channel received new messages - or we could track which channels are open and if channel receives new message that is _not_ in the window manager, we show it. Might be simpler that way
+// TODO: should should actually be Command line so it works both large and minified
+//       command line will list channels and servers nicely, but allow > for commands
 
 const irc = useIrcStore()
 const config = useConfigStore()
@@ -24,8 +26,7 @@ config.onShortcut("global:navigation-toggle", () => {
 
 const searchActive = ref(false)
 const search = ref("")
-const searchRef = useTemplateRef("search")
-
+const searchRef = useTemplateRef("search")!
 const sidebarRef = useTemplateRef("sidebar")!
 
 onClickOutside(

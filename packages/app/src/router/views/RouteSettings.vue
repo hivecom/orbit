@@ -71,7 +71,7 @@ const safeguardedKeywords = computed({
         <label for="theme-select" class="vui-label">Theme variant</label>
         <Select single :options="themeOptions" v-model="activeTheme" name="theme-select" />
       </Flex>
-      <Switch disabled reversed accent label="Zen mode" hint="Greatly simplifies the UI, removing distractions. Can be toggled on/off using the command palette." v-model="config.options.appearance_global_zen_enabled" />
+      <!-- <Switch disabled reversed accent label="Zen mode" hint="Greatly simplifies the UI, removing distractions." v-model="config.options.appearance_global_zen_enabled" /> -->
       <h4>Chat</h4>
       <Switch reversed accent label="Colored usernames" hint="Generate a random username color using the username as a seed" v-model="config.options.appearance_chat_colored_usernames" />
       <Switch reversed accent label="Show status messages" hint="User joined / quit and so on" v-model="config.options.appearance_chat_show_status_messages" />
@@ -79,16 +79,22 @@ const safeguardedKeywords = computed({
       <Input label="Timestamp format" v-model="config.options.appearance_chat_timestamps_format" :disabled="!config.options.appearance_chat_timestamps_enabled" />
       <Switch reversed accent label="Smooth scroll" hint="Scrolling mode for when chat auto-scrolls" v-model="config.options.appearance_chat_smooth_scroll" />
       <Switch reversed accent label="Show embeds" hint="Display embedded content from various links like Spotify, YouTube etc." v-model="config.options.appearance_chat_embed_enabled" />
-      <Divider class="my-xl" />
+      <Divider />
       <Flex column :gap="0">
         <label for="chat-width-input" class="vui-label">Media max height</label>
         <p class="vui-hint">Clamp the maximum height of media elements in the chat</p>
-        <Slider v-model="safeguardedImageHeight" :min="CHAT_MEDIA_MIN_HEIGHT" :max="CHAT_MEDIA_MAX_HEIGHT" />
+        <Flex y-center gap="l">
+          <Slider :value-text="(v: number) => `${v}px`" v-model="safeguardedImageHeight" :min="CHAT_MEDIA_MIN_HEIGHT" :max="CHAT_MEDIA_MAX_HEIGHT" />
+          <span>{{ safeguardedImageHeight }}px</span>
+        </Flex>
       </Flex>
       <Flex column :gap="0">
         <label for="chat-width-input" class="vui-label">Chat width</label>
         <p class="vui-hint">Percentual width of the chat compared to its window. On small devices, the width might be automatically adjusted</p>
-        <Slider v-model="safeguardedWidth" :min="CHAT_MIN_WIDTH" :max="CHAT_MAX_WIDTH" />
+        <Flex y-center gap="l">
+          <Slider :value-text="(v: number) => `${v}%`" v-model="safeguardedWidth" :min="CHAT_MIN_WIDTH" :max="CHAT_MAX_WIDTH" />
+          <span>{{ safeguardedWidth }}%</span>
+        </Flex>
       </Flex>
       <Switch reversed accent label="Center chat" hint="If width is other than 100%, the chat will be in the center of the chat window" v-model="config.options.appearance_chat_center_chat" />
       <div class="settings-chat-indicator">
@@ -98,7 +104,6 @@ const safeguardedKeywords = computed({
           </div>
         </div>
       </div>
-
       <Input label="Keywords" placeholder="Dog, Dawg, Chips..." expand hint="Comma separated list of words that'll be highlighted when they appear in chat" v-model.lazy="safeguardedKeywords" />
     </section>
     <section class="settings-section">
@@ -122,13 +127,7 @@ const safeguardedKeywords = computed({
   padding-inline: 64px;
   margin: unset;
 
-  :deep(.vui-input) {
-    margin-bottom: var(--space-l);
-  }
-
   :deep(.vui-switch) {
-    margin-bottom: var(--space-l);
-
     .vui-hint {
       display: block;
       max-width: 480px;
@@ -136,15 +135,14 @@ const safeguardedKeywords = computed({
   }
 
   :deep(.vui-slider) {
-    /* So that marign-bottom visually feels the same as input. 10 pixels are to
-    add the offset of the slider handle */
-    margin-bottom: calc(var(--space-l));
-    margin-top: var(--space-s);
-    max-width: 224px;
+    width: 224px;
   }
 }
 
 .settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
   margin-bottom: 96px;
   padding-bottom: 96px;
   border-bottom: 1px solid var(--color-border-weak);
@@ -158,7 +156,7 @@ const safeguardedKeywords = computed({
   height: 40px;
   padding-inline: var(--space-l);
   corner-shape: squircle;
-  margin-bottom: var(--space-l);
+  /* margin-bottom: var(--space-l); */
 
   .width-indicator {
     width: 100%;
@@ -225,13 +223,16 @@ const safeguardedKeywords = computed({
 
 h3 {
   font-size: var(--font-size-xl);
-  margin-bottom: var(--space-xl);
+
+  & + h4 {
+    margin-top: 0;
+  }
 }
 
 h4 {
   font-size: var(--font-size-l);
-  margin-bottom: var(--space-m);
-  margin-top: var(--space-xxxl);
+  margin-top: var(--space-xxl);
+  margin-bottom: calc(var(--space-m) * -1);
 }
 
 h3,

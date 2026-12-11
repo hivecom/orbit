@@ -91,19 +91,17 @@ watch(focusedWindow, (window) => {
         <WindowChat v-if="window?.type === 'chat'" v-bind="{ ...window, location }" />
         <WindowEmpty v-else-if="window?.type === 'empty'" :location />
 
-        <template #menu="{ close: closeContext }">
-          <Flex class="p-xxs" :gap="0" column @click="closeContext">
-            <DropdownItem size="s" @click="split(location)">Split pane</DropdownItem>
-            <template v-for="(w, l) in windows" :key="w?.type">
-              <DropdownItem size="s" v-if="l !== location" @click="swap(location, l)">
-                {{ getSwapMessage(w, l) }}
-              </DropdownItem>
-            </template>
-            <template v-if="Object.keys(windows).length > 1">
-              <Divider class="my-xxs" />
-              <DropdownItem size="s" @click="close(location)">Close</DropdownItem>
-            </template>
-          </Flex>
+        <template #menu>
+          <DropdownItem size="s" @click="split(location)">Split pane</DropdownItem>
+          <template v-for="(w, l) in windows" :key="w?.type">
+            <DropdownItem size="s" v-if="l !== location" @click="swap(location, l)">
+              {{ getSwapMessage(w, l) }}
+            </DropdownItem>
+          </template>
+          <template v-if="Object.keys(windows).length > 1">
+            <Divider />
+            <DropdownItem size="s" @click="close(location)">Close</DropdownItem>
+          </template>
         </template>
       </ContextMenu>
     </div>
