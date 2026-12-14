@@ -130,8 +130,12 @@ pub trait SendCommand {
         &mut self,
         target: String,
         message: String,
+        reply: Option<String>,
     ) -> impl std::future::Future<Output = Result<(), Self::Error>> {
-        async { self.command(PRIVMSG(target, message)).await }
+        self.command_with_tags(
+            reply.map(|r| vec![Tag(String::from("+reply"), Some(r))]),
+            PRIVMSG(target, message),
+        )
     }
 
     fn whois(
