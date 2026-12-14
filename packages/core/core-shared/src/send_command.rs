@@ -15,18 +15,29 @@ pub trait SendCommand {
 
     fn message(&mut self, command: IrcMessage) -> impl Future<Output = Result<(), Self::Error>>;
 
-    fn command(
+    fn command_with_tags(
         &mut self,
+        tags: Option<Vec<Tag>>,
         command: irc_proto::Command,
-        label: Option<String>,
     ) -> impl Future<Output = Result<(), Self::Error>> {
         async {
             self.message(IrcMessage {
-                tags: label.map(|l| vec![Tag(String::from("label"), Some(l))]),
+                tags,
                 prefix: None,
                 command,
             })
             .await?;
+
+            Ok(())
+        }
+    }
+
+    fn command(
+        &mut self,
+        command: irc_proto::Command,
+    ) -> impl Future<Output = Result<(), Self::Error>> {
+        async {
+            self.command_with_tags(None, command).await?;
 
             Ok(())
         }
@@ -37,7 +48,7 @@ pub trait SendCommand {
         server1: String,
         server2: Option<String>,
     ) -> impl std::future::Future<Output = Result<(), Self::Error>> {
-        async { self.command(PONG(server1, server2), None).await }
+        async { self.command(PONG(server1, server2)).await }
     }
 
     fn cap_ls(
@@ -45,7 +56,7 @@ pub trait SendCommand {
         version: String,
     ) -> impl std::future::Future<Output = Result<(), Self::Error>> {
         async {
-            self.command(CAP(None, CapSubCommand::LS, Some(version), None), None)
+            self.command(CAP(None, CapSubCommand::LS, Some(version), None))
                 .await
         }
     }
@@ -55,27 +66,24 @@ pub trait SendCommand {
         caps: &[&str],
     ) -> impl std::future::Future<Output = Result<(), Self::Error>> {
         async {
-            self.command(
-                CAP(None, CapSubCommand::REQ, None, Some(caps.join(" "))),
-                None,
-            )
-            .await
+            self.command(CAP(None, CapSubCommand::REQ, None, Some(caps.join(" "))))
+                .await
         }
     }
 
     fn cap_end(&mut self) -> impl std::future::Future<Output = Result<(), Self::Error>> {
         async {
-            self.command(CAP(None, CapSubCommand::END, None, None), None)
+            self.command(CAP(None, CapSubCommand::END, None, None))
                 .await
         }
     }
 
     fn nick(&mut self, nick: String) -> impl std::future::Future<Output = Result<(), Self::Error>> {
-        async { self.command(NICK(nick), None).await }
+        async { self.command(NICK(nick)).await }
     }
 
     fn sasl(&mut self, req: String) -> impl std::future::Future<Output = Result<(), Self::Error>> {
-        async { self.command(AUTHENTICATE(req), None).await }
+        async { self.command(AUTHENTICATE(req)).await }
     }
 
     fn sasl_plain(&mut self) -> impl std::future::Future<Output = Result<(), Self::Error>> {
@@ -92,7 +100,7 @@ pub trait SendCommand {
         mode: String,
         realname: String,
     ) -> impl std::future::Future<Output = Result<(), Self::Error>> {
-        async { self.command(USER(user, mode, realname), None).await }
+        async { self.command(USER(user, mode, realname)).await }
     }
 
     fn join(
@@ -101,7 +109,10 @@ pub trait SendCommand {
         password: Option<String>,
         label: Option<String>,
     ) -> impl std::future::Future<Output = Result<(), Self::Error>> {
-        async { self.command(JOIN(channel, password, None), label).await }
+        self.command_with_tags(
+            label.map(|l| vec![Tag(String::from("label"), Some(l))]),
+            JOIN(channel, password, None),
+        )
     }
 
     fn part(
@@ -109,15 +120,22 @@ pub trait SendCommand {
         channel: String,
         label: Option<String>,
     ) -> impl std::future::Future<Output = Result<(), Self::Error>> {
-        async { self.command(PART(channel, None), label).await }
+        self.command_with_tags(
+            label.map(|l| vec![Tag(String::from("label"), Some(l))]),
+            PART(channel, None),
+        )
     }
 
     fn privmsg(
         &mut self,
         target: String,
         message: String,
+        reply: Option<String>,
     ) -> impl std::future::Future<Output = Result<(), Self::Error>> {
-        async { self.command(PRIVMSG(target, message), None).await }
+        self.command_with_tags(
+            reply.map(|r| vec![Tag(String::from("+reply"), Some(r))]),
+            PRIVMSG(target, message),
+        )
     }
 
     fn whois(
@@ -125,7 +143,7 @@ pub trait SendCommand {
         server: Option<String>,
         user: String,
     ) -> impl std::future::Future<Output = Result<(), Self::Error>> {
-        async { self.command(WHOIS(server, user), None).await }
+        async { self.command(WHOIS(server, user)).await }
     }
 
     fn history(
@@ -134,11 +152,12 @@ pub trait SendCommand {
         mut args: Vec<String>,
         label: Option<String>,
     ) -> impl std::future::Future<Output = Result<(), Self::Error>> {
-        async move {
-            args.insert(0, subcommand.to_string());
-            self.command(Raw("CHATHISTORY".to_string(), args), label)
-                .await
-        }
+        args.insert(0, subcommand.to_string());
+
+        self.command_with_tags(
+            label.map(|l| vec![Tag(String::from("label"), Some(l))]),
+            Raw("CHATHISTORY".to_string(), args),
+        )
     }
 
     fn history_before(
@@ -183,7 +202,10 @@ pub trait SendCommand {
         &mut self,
         label: Option<String>,
     ) -> impl std::future::Future<Output = Result<(), Self::Error>> {
-        self.command(LIST(None, None), label)
+        self.command_with_tags(
+            label.map(|l| vec![Tag(String::from("label"), Some(l))]),
+            LIST(None, None),
+        )
     }
 }
 

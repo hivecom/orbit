@@ -455,6 +455,7 @@ pub async fn chat_channel_send_message(
     server_id: i32,
     channel_name: String,
     text: String,
+    reply_id: Option<String>,
 ) -> Result<Ts<Message>, OrbitError> {
     let mut server =
         { SERVER_STORE.lock().await.by_id(server_id) }.ok_or(OrbitError::unknown_server())?;
@@ -466,6 +467,7 @@ pub async fn chat_channel_send_message(
             command: ActorCommand::Privmsg {
                 target: channel_name,
                 text,
+                reply_id,
             },
             reply_tx: Some(tx),
         })

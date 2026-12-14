@@ -61,6 +61,7 @@ pub enum ActorCommand {
     Privmsg {
         text: String,
         target: String,
+        reply_id: Option<String>,
     },
     AddEventHandler {
         handler: UnboundedSender<ServerEvent>,

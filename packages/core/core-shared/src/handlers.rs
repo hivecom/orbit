@@ -1175,7 +1175,21 @@ impl<C: IrcConnection, DB: Database> IrcActor<C, DB> {
                 };
                 self.part(channel, label).await.unwrap();
             }
-            ActorCommand::Privmsg { text, target } => {
+            ActorCommand::Privmsg {
+                text,
+                target,
+                reply_id,
+            } => {
+                if !self.state.capabilities.message_tags.enabled && reply_id.is_some() {
+                    cmd.reply_tx
+                        .unwrap()
+                        .send(CommandResponse::Error(OrbitError::CapabilityDisabled(
+                            "message-tags",
+                        )))
+                        .unwrap();
+                    return Ok(());
+                }
+
                 if self.state.capabilities.echo_messages.enabled {
                     self.response_channels.register(
                         CommandKey::Privmsg {
@@ -1186,11 +1200,13 @@ impl<C: IrcConnection, DB: Database> IrcActor<C, DB> {
                     );
                 } else {
                     let tags = Tags::default();
+                    let reply_ref = self.reply_reference(&reply_id).await?;
                     let nickname = &self.state.me.as_ref().unwrap().nickname;
 
                     let state_message = Message {
                         text: Some(TextMessage {
                             content: text.clone(),
+                            reply: reply_ref,
                             ..Default::default()
                         }),
                         metadata: MessageMetadata {
@@ -1222,7 +1238,7 @@ impl<C: IrcConnection, DB: Database> IrcActor<C, DB> {
                     })
                     .await?;
                 }
-                self.privmsg(target, text).await.unwrap();
+                self.privmsg(target, text, reply_id).await.unwrap();
             }
             ActorCommand::AddEventHandler { handler } => {
                 self.event_handlers.push(handler);

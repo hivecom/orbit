@@ -217,7 +217,7 @@ export function chat_channel_join(server_id: number, channel: string, password?:
 
 export function chat_channel_leave(server_id: number, channel: string): Promise<void>;
 
-export function chat_channel_send_message(server_id: number, channel_name: string, text: string): Promise<Message>;
+export function chat_channel_send_message(server_id: number, channel_name: string, text: string, reply_id?: string | null): Promise<Message>;
 
 export function init(): void;
 
@@ -244,7 +244,7 @@ export interface InitOutput {
     readonly chat_channel_history_before: (a: number, b: number, c: number, d: number, e: number) => any;
     readonly chat_channel_join: (a: number, b: number, c: number, d: number, e: number) => any;
     readonly chat_channel_leave: (a: number, b: number, c: number) => any;
-    readonly chat_channel_send_message: (a: number, b: number, c: number, d: number, e: number) => any;
+    readonly chat_channel_send_message: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => any;
     readonly init: () => void;
     readonly initialize_orbit: () => any;
     readonly server_channel_list: (a: number) => any;
