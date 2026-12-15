@@ -1,4 +1,4 @@
-import { defineStore } from "pinia"
+import { acceptHMRUpdate, defineStore } from "pinia"
 import { useIrcStore } from "./irc"
 import { computed, shallowRef } from "vue"
 import { useUserStore } from "./user"
@@ -28,3 +28,8 @@ export const useAppStateStore = defineStore("app-state", () => {
     ircErrors,
   }
 })
+
+// Dev only, ensures store persistence between hot reloads
+if (import.meta.hot) {
+  import.meta.hot.accept(acceptHMRUpdate(useAppStateStore, import.meta.hot))
+}

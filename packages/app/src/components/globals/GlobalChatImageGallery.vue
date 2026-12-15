@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Button, CopyClipboard, Flex, Modal } from "@dolanske/vui"
 import { closeMsgModal, isMsgActive, messageModalState } from "../../lib/parse/parse-message"
-import { IconArrowLeftLinear, IconArrowRightLinear } from "@iconify-prerendered/vue-solar"
 import { computed, ref, watch } from "vue"
 import { useEventListener } from "@vueuse/core"
 
@@ -59,8 +58,8 @@ function download() {}
     <template #footer>
       <Flex x-between y-center>
         <template v-if="images.length > 1">
-          <Button square @click="prev()" size="s"><IconArrowLeftLinear /></Button>
-          <Button square @click="next()" size="s"><IconArrowRightLinear /></Button>
+          <Button square @click="prev()" size="s"><i-solar-arrow-left-linear /></Button>
+          <Button square @click="next()" size="s"><i-solar-arrow-right-linear /></Button>
           <span class="text-xs">{{ activeIndex + 1 }} / {{ images.length }}</span>
         </template>
         <div class="flex-1"></div>

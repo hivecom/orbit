@@ -1,5 +1,5 @@
-import { defineStore } from "pinia"
-import { reactive, shallowRef, watchEffect } from "vue"
+import { acceptHMRUpdate, defineStore } from "pinia"
+import { reactive, shallowRef, watch } from "vue"
 import { USER_STORAGE_KEY } from "../lib/constants"
 
 /**
@@ -13,15 +13,15 @@ export const useUserStore = defineStore("user", () => {
     password: "",
   })
 
-  watchEffect(() => {
-    localStorage.setItem(
-      USER_STORAGE_KEY,
-      JSON.stringify({
-        accountName: me.accountName,
-        displayName: me.displayName,
-      }),
-    )
-  })
+  // Persist names whenever they change
+  watch(
+    () => [me.accountName, me.displayName] as const,
+    ([accountName, displayName]) => {
+      try {
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify({ accountName, displayName }))
+      } catch {}
+    },
+  )
 
   /**
    * Every global store ships with an init function which is always called in
@@ -31,10 +31,11 @@ export const useUserStore = defineStore("user", () => {
   function init() {
     try {
       const raw = localStorage.getItem(USER_STORAGE_KEY)
-      if (!raw) return
-      const parsed = JSON.parse(raw)
-      if (!parsed.accountName || !parsed.displayName) return
-      Object.assign(me, parsed)
+      const parsed = raw ? JSON.parse(raw) : null
+      if (parsed?.accountName && parsed?.displayName) {
+        me.accountName = parsed.accountName
+        me.displayName = parsed.displayName
+      }
     } catch {}
 
     initialized.value = true
@@ -55,3 +56,8 @@ export const useUserStore = defineStore("user", () => {
     signIn,
   }
 })
+
+// Dev only, ensures store persistence between hot reloads
+if (import.meta.hot) {
+  import.meta.hot.accept(acceptHMRUpdate(useUserStore, import.meta.hot))
+}

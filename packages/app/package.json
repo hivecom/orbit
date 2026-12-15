@@ -13,7 +13,6 @@
   "dependencies": {
     "@dolanske/v-valid": "catalog:",
     "@dolanske/vui": "catalog:",
-    "@iconify-prerendered/vue-solar": "catalog:",
     "@vueuse/core": "catalog:",
     "core": "workspace:*",
     "dayjs": "catalog:",

@@ -24,11 +24,14 @@ function submit() {
 
 const input = useTemplateRef("inputRef")
 
-onMounted(() => {
+function focus() {
   requestAnimationFrame(() => {
     input.value?.focus()
   })
-})
+}
+
+onMounted(focus)
+defineExpose({ focus })
 </script>
 
 <template>
@@ -37,7 +40,7 @@ onMounted(() => {
   </form>
 </template>
 
-<style scoped>
+<style>
 .o-composer {
   display: block;
   width: calc(100% - calc(var(--space-xs) * 2));

@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { ContextMenu, Divider, DropdownItem, Flex } from "@dolanske/vui"
+import { ContextMenu, Divider, DropdownItem } from "@dolanske/vui"
 import { setFocus, setupWindows, useWindowManager, type Window, type WindowLocation } from "../../lib/windows"
-import { useIrcStore } from "../../stores/irc"
-import { EffectScope, effectScope, onActivated, onBeforeMount, onScopeDispose, useTemplateRef, watch } from "vue"
-import { useRouter } from "vue-router"
+import { EffectScope, effectScope, onBeforeMount, onScopeDispose, useTemplateRef, watch } from "vue"
 import WindowEmpty from "../../components/windows/WindowEmpty.vue"
 import WindowChat from "../../components/windows/WindowChat.vue"
 import { useEventListener, useFocusWithin, whenever } from "@vueuse/core"
@@ -12,21 +10,9 @@ import { TITLE_SUFFIX } from "../../lib/constants.ts"
 
 const { windows, split, close, swap } = useWindowManager()
 
-const router = useRouter()
-const irc = useIrcStore()
-
 const windowRef = useTemplateRef("window")
 
-// Redirect back to main route (username / server setup) if no servers are available
 onBeforeMount(() => setupWindows())
-
-// Replaces onMount, because route is kept-alive, but we want to track when user
-// visits it
-onActivated(() => {
-  if (irc.serverData.size === 0) {
-    router.replace({ path: "/" })
-  }
-})
 
 function getSwapMessage(window: Window | undefined, location: WindowLocation) {
   if (!window) return ""

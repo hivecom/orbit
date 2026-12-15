@@ -16,6 +16,10 @@
     "build:desktop": "vp run desktop#build"
   },
   "devDependencies": {
+    "@iconify-json/ph": "catalog:",
+    "@iconify-json/solar": "catalog:",
+    "unplugin-icons": "catalog:",
+    "unplugin-vue-components": "catalog:",
     "vite-plus": "catalog:"
   },
   "engines": {

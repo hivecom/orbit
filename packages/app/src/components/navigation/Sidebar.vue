@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Avatar, Flex, Sidebar, Button, Input, ButtonGroup, Tooltip, theme } from "@dolanske/vui"
-import { IconAddCircleLinear, IconCloseSquareLinear, IconMagniferLinear, IconSidebarMinimalisticLinear } from "@iconify-prerendered/vue-solar"
 import { onClickOutside, onKeyStroke, useStorage } from "@vueuse/core"
 import { useIrcStore } from "../../stores/irc"
 import { computed, ref, useTemplateRef, watch } from "vue"
@@ -60,7 +59,7 @@ const filteredServers = computed(() => irc.filterServersWithChannels(search.valu
         <ButtonGroup :vertical="mini">
           <Tooltip v-bind="mini ? { placement: 'right' } : {}">
             <Button square @click="mini = !mini" aria-label="Toggle sidebar">
-              <IconSidebarMinimalisticLinear />
+              <i-solar-sidebar-minimalistic-linear />
             </Button>
             <template #tooltip>
               <p>Toggle sidebar</p>
@@ -68,7 +67,7 @@ const filteredServers = computed(() => irc.filterServersWithChannels(search.valu
           </Tooltip>
           <Tooltip v-bind="mini ? { placement: 'right' } : {}">
             <Button square aria-label="Search" @click="searchActive = true">
-              <IconMagniferLinear />
+              <i-solar-magnifer-linear />
             </Button>
             <template #tooltip>
               <p>Search</p>
@@ -77,7 +76,7 @@ const filteredServers = computed(() => irc.filterServersWithChannels(search.valu
           <Tooltip v-bind="mini ? { placement: 'right' } : {}">
             <RouterLink to="/">
               <Button square aria-label="Connect">
-                <IconAddCircleLinear />
+                <i-solar-add-circle-linear />
               </Button>
             </RouterLink>
             <template #tooltip>
@@ -101,7 +100,7 @@ const filteredServers = computed(() => irc.filterServersWithChannels(search.valu
         <Input type="text" placeholder="Search" expand v-model="search" ref="search">
           <template #end>
             <Button square plain size="s" @click="searchActive = false">
-              <IconCloseSquareLinear />
+              <i-solar-close-square-linear />
             </Button>
           </template>
         </Input>

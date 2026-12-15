@@ -38,8 +38,8 @@ function goToUrl() {
 
     <template #footer>
       <Flex x-end>
-        <Button size="s" plain @click="closeMsgModal()">Back</Button>
-        <Button size="s" @click="goToUrl">Continue</Button>
+        <Button plain @click="closeMsgModal()">Back</Button>
+        <Button @click="goToUrl">Continue</Button>
       </Flex>
     </template>
   </Modal>

@@ -4,7 +4,6 @@ import { getServerInitials, truncate } from "../../lib/format"
 import { useIrcStore, type ServerWithGroupedChannels } from "../../stores/irc"
 import { useIRCJoinChannel } from "../../composables/useIRCJoinChannel"
 import ListCapabilities from "../shared/server/ListCapabilities.vue"
-import { IconAltArrowDownLinear } from "@iconify-prerendered/vue-solar"
 import { ref } from "vue"
 import { createReusableTemplate, useLocalStorage } from "@vueuse/core"
 import { ContextMenu } from "@dolanske/vui"
@@ -87,7 +86,16 @@ async function leave(channelId: string) {
 
   <PopoutHover :enter-delay="mini ? 300 : 2000" class="o-sidebar-server-info" v-bind="mini ? { placement: 'right' } : {}">
     <template #trigger>
-      <Button class="o-server-btn" :size="mini ? 'l' : 's'" plain expand @mouseenter="hovering = true" @mouseleave="hovering = false" @click="open = !open" :square="mini">
+      <Button
+        class="o-server-btn"
+        :size="mini ? 'l' : 's'"
+        plain
+        expand
+        @mouseenter="hovering = true"
+        @mouseleave="hovering = false"
+        @click="open = !open"
+        :square="mini"
+      >
         <template #start>
           <Avatar size="s">
             {{ getServerInitials(server.metadata) }}
@@ -96,7 +104,7 @@ async function leave(channelId: string) {
         <template v-if="!mini">
           {{ truncate(server.metadata.name ?? server.metadata.address, 24, "..") }}
           <Avatar size="s" class="icon-avatar" v-show="hovering">
-            <IconAltArrowDownLinear class="text-color-light" :style="{ transform: `rotate(${open ? 180 : 0}deg)` }" />
+            <i-solar-alt-arrow-down-linear class="text-color-light" :style="{ transform: `rotate(${open ? 180 : 0}deg)` }" />
           </Avatar>
         </template>
         <template v-else>
