@@ -21,11 +21,19 @@ function doJoin() {
 </script>
 
 <template>
-  <Confirm :open="isMsgActive('channel')" @cancel="closeMsgModal()" @confirm="doJoin" :confirm-text="`Join ${data?.channel.name}`" confirm-variant="accent" :title="`Join ${data?.channel.name}?`" :card="{ footerSeparator: true }" centered>
+  <Confirm
+    :open="isMsgActive('channel')"
+    @cancel="closeMsgModal()"
+    @confirm="doJoin"
+    :confirm-text="`Join ${data?.channel.name}`"
+    confirm-variant="accent"
+    :title="`Join ${data?.channel.name}?`"
+    :card="{ footerSeparator: true }"
+    centered
+  >
     <Grid gap="l" class="mt-m" columns="40px 1fr" y-start>
       <span class="text-color-lighter">Topic</span>
       <p class="m-0">{{ data?.channel.topic }}</p>
-
       <span class="text-color-lighter">Users</span>
       <span>{{ data?.channel.user_count }}</span>
     </Grid>

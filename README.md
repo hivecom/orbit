@@ -19,7 +19,21 @@ Use `vp test` inside an individual package when you want that package's local Vi
 
 ### UI conventions
 
-We use Solar icons for ui iconography, specifically the `linear` icon set.
+#### Icons
+
+Icons come from [Iconify](https://icon-sets.iconify.design/) via [`unplugin-icons`](https://github.com/unplugin/unplugin-icons). Use [icones](https://icones.js.org/collection/solar) to look for icons.
+
+```vue
+<i-solar-arrow-left-linear />
+<i-ph-x class="text-color-light" />
+```
+
+The tag is `i-<set>-<icon name>`, where the icon name is exactly as listed on Iconify. You do not need to import anything
+
+- **[Solar](https://icon-sets.iconify.design/solar/) - primary set.** Use the `linear` variants (`-linear` suffix)
+- **[Phosphor](https://icon-sets.iconify.design/ph/) - secondary set, only for icons Solar doesn't have. Use the regular weight (no suffix)
+
+Adding another set means installing `@iconify-json/<set>` at the workspace root and adding it to `enabledCollections` in the Vite configs (`apps/web`, `apps/desktop`, `packages/app`). Prefer finding the icon in Solar or Phosphor first.
 
 ## License
 

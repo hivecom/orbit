@@ -2,9 +2,7 @@
 import { onDeactivated, ref, shallowRef, watch } from "vue"
 import { isPendingEmbed, type Embed, type PendingEmbed } from "../../../lib/parse/embed-providers"
 import ChatExternalLink from "./ChatExternalLink.vue"
-import { ContextMenu, DropdownItem, pushToast } from "@dolanske/vui"
-import { useClipboard } from "@vueuse/core"
-import { IconCopyLinear } from "@iconify-prerendered/vue-solar"
+import { ContextMenu, DropdownItem } from "@dolanske/vui"
 
 const props = defineProps<{
   url: string
@@ -36,12 +34,6 @@ watch(
 )
 
 onDeactivated(() => (loaded.value = false))
-
-const { copy } = useClipboard()
-function copyLink() {
-  pushToast("Link copied to clipboard")
-  copy(props.url)
-}
 </script>
 
 <template>
@@ -60,12 +52,6 @@ function copyLink() {
     </div>
     <ChatExternalLink v-else :href="props.url" />
     <template #menu>
-      <DropdownItem size="s" @click="copyLink">
-        <template #icon>
-          <IconCopyLinear />
-        </template>
-        Copy link
-      </DropdownItem>
       <DropdownItem size="s" @click="show = !show">{{ show ? "Hide embed" : "Show embed" }}</DropdownItem>
     </template>
   </ContextMenu>

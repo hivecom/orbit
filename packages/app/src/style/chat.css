@@ -29,10 +29,11 @@
   width: fit-content;
   height: fit-content;
   overflow: hidden;
+  max-width: min(680px, 100%);
 
   video {
     display: block;
-    max-width: 680px;
+    max-width: inherit;
   }
 
   &:has(:focus),
@@ -223,7 +224,7 @@
     background-color: var(--color-bg);
     display: block;
     width: 100%;
-    max-width: 424px;
+    max-width: min(424px, 100%);
 
     /* Arbitrary height limit just to catch edge cases. A 100000px image thats 10px wide would be super funny tho */
     max-height: 800px;
@@ -235,7 +236,7 @@
   &.soundcloud,
   &.youtube {
     iframe {
-      max-width: 680px;
+      max-width: min(680px, 100%);
     }
   }
 

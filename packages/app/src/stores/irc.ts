@@ -1,4 +1,4 @@
-import { defineStore } from "pinia"
+import { acceptHMRUpdate, defineStore } from "pinia"
 import type { Message, Server, OrbitError, ChannelInfo, Channel } from "core/types"
 import { computed, ref, shallowRef } from "vue"
 import { usePlatform } from "platform"
@@ -233,11 +233,11 @@ export const useIrcStore = defineStore("irc", () => {
   /**
    * Sends a message in an irc channel
    */
-  async function sendMessage(serverId: number, channelId: string, message: string) {
+  async function sendMessage(serverId: number, channelId: string, message: string, replyId?: string) {
     try {
-      await irc.channelSendMessage(serverId, channelId, message)
+      await irc.channelSendMessage(serverId, channelId, message, replyId)
     } catch (e) {
-      console.error("Error when joining channel", e as OrbitError)
+      console.error("Error sending a message", e as OrbitError)
     }
   }
 
@@ -275,4 +275,9 @@ function sortJoinedChannels(a: Channel, b: Channel) {
 
 function sortMessagesByTime(a: Message, b: Message) {
   return a.metadata.server_time - b.metadata.server_time
+}
+
+// Dev only, ensures store persistence between hot reloads
+if (import.meta.hot) {
+  import.meta.hot.accept(acceptHMRUpdate(useIrcStore, import.meta.hot))
 }

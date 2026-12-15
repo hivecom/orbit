@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
 import { Button, Slider } from "@dolanske/vui"
-import { IconPauseLinear, IconPlayLinear, IconVolumeCrossLinear, IconVolumeLoudLinear } from "@iconify-prerendered/vue-solar"
 import { formatMediaTimestamp } from "../../../lib/media"
 import { clamp } from "../../../lib/format"
 import type { MediaPlayer } from "../../../composables/useMediaPlayer"
@@ -39,18 +38,25 @@ function jump(event: MouseEvent) {
 
 <template>
   <div class="o-media-controls" :class="props.variant">
-    <div class="o-media-track" @mousemove="handleMouseMove" @click="jump" @mouseenter="hoveringTrack = true" @mouseleave="hoveringTrack = false" :class="{ hovering: hoveringTrack }">
+    <div
+      class="o-media-track"
+      @mousemove="handleMouseMove"
+      @click="jump"
+      @mouseenter="hoveringTrack = true"
+      @mouseleave="hoveringTrack = false"
+      :class="{ hovering: hoveringTrack }"
+    >
       <div class="o-media-track-progress" :style="{ width: elapsedPercent + '%' }" />
       <span class="o-media-track-timestamp" :style="{ left: clamp(5, hoverRatio * 100, 95) + '%' }">{{ formatMediaTimestamp(hoveringTimestamp) }}</span>
     </div>
     <div class="o-media-control-row">
       <Button variant="fill" square plain @click="toggle">
-        <IconPlayLinear v-show="!playing" />
-        <IconPauseLinear v-show="playing" />
+        <i-solar-play-linear v-show="!playing" />
+        <i-solar-pause-linear v-show="playing" />
       </Button>
       <Button variant="fill" square plain @click="toggleMute">
-        <IconVolumeLoudLinear v-show="volume > 0" />
-        <IconVolumeCrossLinear v-show="volume <= 0" />
+        <i-solar-volume-loud-linear v-show="volume > 0" />
+        <i-solar-volume-cross-linear v-show="volume <= 0" />
       </Button>
       <Slider v-model="volume" :min="0" :max="100" />
       <p class="o-media-timestamp"><span>{{ formatMediaTimestamp(elapsed) }}</span> / <span>{{ formatMediaTimestamp(duration) }}</span></p>

@@ -22,7 +22,7 @@ const route = useRoute()
     <p>{{ appState.globalError }}</p>
   </Flex>
 
-  <ContextMenu v-else-if="!appState.initialized">
+  <ContextMenu v-else-if="appState.initialized">
     <div class="o-root vui-sidebar-layout">
       <Sidebar />
       <main class="o-main">

@@ -2,7 +2,7 @@
 import { type WindowAndLocation, type WindowChat } from "../../lib/windows"
 import { useIrcStore, type ServerWithGroupedChannels } from "../../stores/irc"
 import Composer from "../shared/composer/Composer.vue"
-import { Accordion, Avatar, Button, DropdownItem, Flex, Grid, Tooltip, type ContextMenuItem } from "@dolanske/vui"
+import { Accordion, Avatar, Button, DropdownItem, Flex, Grid, Tooltip } from "@dolanske/vui"
 import { computed, nextTick, onActivated, onDeactivated, onMounted, ref, useTemplateRef, watch } from "vue"
 import { useEventListener, useResizeObserver, useThrottleFn } from "@vueuse/core"
 import { IRC_UNKNOWN_CHANNEL, IRC_UNKNOWN_SERVER } from "../../lib/constants.ts"
@@ -10,12 +10,13 @@ import { useIRCJoinChannel } from "../../composables/useIRCJoinChannel.ts"
 import { useDateFormatter } from "../../lib/date.ts"
 import { useConfigStore } from "../../stores/config.ts"
 import { getServerInitials } from "../../lib/format.ts"
-import { IconArrowDownLinear, IconReply2Linear, IconUsersGroupRoundedLinear } from "@iconify-prerendered/vue-solar"
 import { getUserColorStyle } from "../../lib/color.ts"
 import ChatUserList from "../shared/user/ChatUserList.vue"
 import { useUserStore } from "../../stores/user.ts"
 import ChatParsedMessage from "../shared/chat/ChatParsedMessage.vue"
-import type { Channel } from "core/types"
+import type { Channel, Message } from "core/types"
+import type { Reply } from "../../types/ui.ts"
+import ComposerReply from "../shared/composer/ComposerReply.vue"
 
 const props = defineProps<WindowAndLocation<WindowChat>>()
 const irc = useIrcStore()
@@ -37,11 +38,25 @@ const channel = computed(() => irc.getServerChannel(props.serverId, props.channe
 const server = computed(() => irc.getServerWithChannels(props.serverId) as ServerWithGroupedChannels)
 
 // Send a message & handle scroll
+const reply = ref<Reply | null>(null)
+const composerRef = useTemplateRef("composerRef")
+
+function beginReply(message: Message) {
+  reply.value = {
+    id: message.metadata.msgid,
+    text: message.text!.content,
+    user: message.metadata.user,
+  }
+
+  composerRef.value?.focus()
+}
+
 async function sendMessage(message: string) {
   if (!channel.value) return
 
   forceScroll = true
-  await irc.sendMessage(props.serverId, props.channelId, message)
+  await irc.sendMessage(props.serverId, props.channelId, message, reply.value?.id)
+  reply.value = null
 
   // Await DOM update in case the Composer height shrinks after clearing text
   await nextTick()
@@ -214,9 +229,6 @@ const dateIds = computed(() => {
 
 // UI settings
 const showUserList = ref(false)
-
-// Context menu setup
-const contextMenu: ContextMenuItem[] = [{ type: "label", label: "Split" }]
 </script>
 
 <template>
@@ -229,7 +241,7 @@ const contextMenu: ContextMenuItem[] = [{ type: "label", label: "Split" }]
 
       <Button @click="showUserList = !showUserList" plain>
         <template #start>
-          <IconUsersGroupRoundedLinear />
+          <i-solar-users-group-rounded-linear />
         </template>
         {{ channel?.users.length }}
       </Button>
@@ -253,11 +265,22 @@ const contextMenu: ContextMenuItem[] = [{ type: "label", label: "Split" }]
                   <p>{{ server.metadata.name ?? server.metadata.address }}</p>
                 </Flex>
               </template>
-              <Grid :columns="4">
-                <DropdownItem :disabled="loadingChannel" v-for="channel in server.groupedChannels.joined" :key="channel.metadata.name" @click="join(server.id, channel.metadata.name, { forceLocation: props.location })">
+              <Grid :columns="3">
+                <DropdownItem
+                  :disabled="loadingChannel"
+                  v-for="channel in server.groupedChannels.joined"
+                  :key="channel.metadata.name"
+                  @click="join(server.id, channel.metadata.name, { forceLocation: props.location })"
+                >
                   {{ channel.metadata.name }}
                 </DropdownItem>
-                <DropdownItem class="lighter" :disabled="loadingChannel" v-for="channel in server.groupedChannels.available" :key="channel.name" @click="join(server.id, channel.name, { forceLocation: props.location })">
+                <DropdownItem
+                  class="lighter"
+                  :disabled="loadingChannel"
+                  v-for="channel in server.groupedChannels.available"
+                  :key="channel.name"
+                  @click="join(server.id, channel.name, { forceLocation: props.location })"
+                >
                   {{ channel.name }}
                 </DropdownItem>
               </Grid>
@@ -267,7 +290,7 @@ const contextMenu: ContextMenuItem[] = [{ type: "label", label: "Split" }]
       </div>
       <div class="o-table-wrap" v-else :style="chatPositionStyle">
         <Button square class="o-btn-scroll-down" @click="scrollDown()" :class="{ active: showScrollDown }" aria-label="Scroll to latest message">
-          <IconArrowDownLinear />
+          <i-solar-arrow-down-linear />
         </Button>
 
         <div class="o-table-scroll-container" ref="chatScrollContainer">
@@ -292,13 +315,18 @@ const contextMenu: ContextMenuItem[] = [{ type: "label", label: "Split" }]
                 <td></td>
                 <td></td>
                 <td :style="getUserColorStyle(message.text.reply.username!)">
-                  <IconReply2Linear />
+                  <i-solar-reply-2-linear />
                   <span>{{ message.text.reply.username }}:</span>
                   <p>{{ message.text.reply.text }}</p>
                 </td>
               </tr>
               <!-- Message content row -->
-              <tr :class="{ 'highlight-reply': message.text?.reply && message.text.reply.username === user.me.displayName }">
+              <tr
+                :class="{
+                  'highlight-reply': message.text?.reply && message.text.reply.username === user.me.displayName,
+                  'highlight-action': reply && reply.id === message.metadata.msgid,
+                }"
+              >
                 <td class="msg-timestamp" v-if="config.options.appearance_chat_timestamps_enabled">
                   <Tooltip :enter-delay="1000">
                     <div>
@@ -313,7 +341,13 @@ const contextMenu: ContextMenuItem[] = [{ type: "label", label: "Split" }]
                 </td>
                 <td class="msg-username user-color" :style="getUserColorStyle(message.metadata.user)">{{ message.metadata.user }}</td>
                 <td class="msg-content" :class="{ status: message.metadata.message_type !== 'Privmsg' }">
-                  <ChatParsedMessage v-if="message.metadata.message_type === 'Privmsg'" :content="message.text!.content" :channel :server />
+                  <ChatParsedMessage
+                    v-if="message.metadata.message_type === 'Privmsg'"
+                    @reply="beginReply(message)"
+                    :content="message.text!.content"
+                    :channel
+                    :server
+                  />
                   <template v-else-if="message.metadata.message_type === 'Join'"> joined </template>
                   <template v-else-if="message.metadata.message_type === 'Part'"> left </template>
                   <template v-else> quit </template>
@@ -326,7 +360,8 @@ const contextMenu: ContextMenuItem[] = [{ type: "label", label: "Split" }]
       </div>
 
       <div class="o-window-composer" v-if="props.channelId !== IRC_UNKNOWN_CHANNEL" :style="composerPositionStyle">
-        <Composer @send="sendMessage" :placeholder="`Message ${props.channelId}`" />
+        <ComposerReply :reply v-if="reply" @close="reply = null" />
+        <Composer ref="composerRef" @send="sendMessage" :placeholder="`Message ${props.channelId}`" />
       </div>
     </div>
   </div>
@@ -508,20 +543,19 @@ const contextMenu: ContextMenuItem[] = [{ type: "label", label: "Split" }]
             }
           }
 
-          /* TODO: hover effect */
           tr:has(.is-me),
           tr:has(.is-keyword),
           tr.highlight-reply td {
             background-color: var(--color-bg-yellow-lowered);
           }
 
+          tr.highlight-action td {
+            background-color: var(--color-bg-blue-lowered);
+          }
+
           tr:not(.msg-date-splitter):hover {
             td {
               background-color: var(--color-bg);
-            }
-
-            &.highlight-reply td {
-              background-color: var(--color-bg-yellow);
             }
           }
 
@@ -549,6 +583,7 @@ const contextMenu: ContextMenuItem[] = [{ type: "label", label: "Split" }]
 
             &.msg-content {
               width: 100%;
+              padding-right: var(--space-xs);
             }
 
             &.status {

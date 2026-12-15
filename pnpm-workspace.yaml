@@ -21,9 +21,12 @@ catalog:
   "@tauri-apps/cli": ^2.11.3
   "@dolanske/v-valid": ^3.0.1
   "@vueuse/core": ^14.3.0
-  "@iconify-prerendered/vue-solar": ^0.28.1754901129
   dayjs: ^1.11.23
   dompurify: ^3.4.17
+  "@iconify-json/solar": ^1.2.18
+  "@iconify-json/ph": ^1.2.2
+  unplugin-icons: ^24.0.1
+  unplugin-vue-components: ^32.1.0
 overrides:
   vite@*: "catalog:"
 # Vue-3-only project: let vue-demi run its postinstall so it resolves against

@@ -117,7 +117,7 @@ export interface IrcPort {
   serverOnError: (serverId: number, listener: (error: OrbitError) => void) => Promise<void>
   channelJoin: (serverId: number, channel: string, password?: string | null) => Promise<Channel>
   channelHistoryBefore: (serverId: number, channel: string, beforeMsgid: string) => Promise<History>
-  channelSendMessage: (serverId: number, channel: string, text: string) => Promise<Message>
+  channelSendMessage: (serverId: number, channel: string, text: string, replyId?: string) => Promise<Message>
   channelLeave: (serverId: number, channel: string) => Promise<void>
 }
 

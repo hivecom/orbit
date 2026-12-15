@@ -12,7 +12,7 @@ const router = useRouter()
 const loading = ref(false)
 
 const form = reactive({
-  name: "Hivecom",
+  name: " ",
   url: "wss://irc.hivecom.net:8097",
 })
 

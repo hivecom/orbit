@@ -6,7 +6,7 @@ export default defineConfig({
   },
   fmt: {
     semi: false,
-    printWidth: 320,
+    printWidth: 160,
     ignorePatterns: ["packages/core/core-wasm/pkg/**"],
   },
   lint: {

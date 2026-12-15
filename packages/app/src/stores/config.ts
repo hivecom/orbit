@@ -1,5 +1,5 @@
 import { onKeyStroke, useLocalStorage, useMagicKeys, whenever } from "@vueuse/core"
-import { defineStore } from "pinia"
+import { acceptHMRUpdate, defineStore } from "pinia"
 import { computed, effectScope, onBeforeUnmount, reactive, shallowRef } from "vue"
 import type { KeyboardShortcuts, ShortcutCallback } from "../types/config"
 import { SETTINGS_KEY } from "../lib/constants"
@@ -108,3 +108,8 @@ export const useConfigStore = defineStore("config", () => {
     chatKeywordPattern,
   }
 })
+
+// Dev only, ensures store persistence between hot reloads
+if (import.meta.hot) {
+  import.meta.hot.accept(acceptHMRUpdate(useConfigStore, import.meta.hot))
+}

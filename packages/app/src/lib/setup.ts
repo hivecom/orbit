@@ -18,7 +18,6 @@ export async function createOrbitApp(root: Component<any, any, any, any, any>, p
   const app = createApp(root)
   const pinia = createPinia()
 
-  app.use(router)
   app.use(pinia)
   app.provide(PLATFORM_KEY, platform)
 
@@ -41,6 +40,17 @@ export async function createOrbitApp(root: Component<any, any, any, any, any>, p
       console.error("Failed to initialize orbit", e)
       appState.globalError = "Failed to initialize Orbit. Check console for errors."
     })
+
+  // 3. Setup router after initialization, cause window manager needs at least
+  // one server to skip onboarding. Once router is installed it starts
+  // immediately, hence we set it up _after_ we initialize orbit itself
+  router.beforeEach((to) => {
+    if (to.name === "RouteWindowManager" && useIrcStore(pinia).serverData.size === 0) {
+      return { name: "RouteMain" }
+    }
+  })
+
+  app.use(router)
 
   return app
 }

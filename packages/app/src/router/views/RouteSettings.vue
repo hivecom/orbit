@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Button, Divider, Flex, Input, Kbd, Select, setColorTheme, Slider, Switch } from "@dolanske/vui"
-import { IconArrowLeftLinear } from "@iconify-prerendered/vue-solar"
 import { useConfigStore } from "../../stores/config"
 import { computed } from "vue"
 import { useRouter } from "vue-router"
@@ -60,7 +59,7 @@ const safeguardedKeywords = computed({
     <div class="settings-title">
       <h2>Settings</h2>
       <Button square plain class="settings-close-button" @click="router.back()">
-        <IconArrowLeftLinear />
+        <i-solar-arrow-left-linear />
       </Button>
     </div>
     <Divider class="mt-s mb-xl" />
@@ -73,12 +72,28 @@ const safeguardedKeywords = computed({
       </Flex>
       <!-- <Switch disabled reversed accent label="Zen mode" hint="Greatly simplifies the UI, removing distractions." v-model="config.options.appearance_global_zen_enabled" /> -->
       <h4>Chat</h4>
-      <Switch reversed accent label="Colored usernames" hint="Generate a random username color using the username as a seed" v-model="config.options.appearance_chat_colored_usernames" />
+      <Switch
+        reversed
+        accent
+        label="Colored usernames"
+        hint="Generate a random username color using the username as a seed"
+        v-model="config.options.appearance_chat_colored_usernames"
+      />
       <Switch reversed accent label="Show status messages" hint="User joined / quit and so on" v-model="config.options.appearance_chat_show_status_messages" />
       <Switch reversed accent label="Show timestamps" hint="Display timestampts in chat view" v-model="config.options.appearance_chat_timestamps_enabled" />
-      <Input label="Timestamp format" v-model="config.options.appearance_chat_timestamps_format" :disabled="!config.options.appearance_chat_timestamps_enabled" />
+      <Input
+        label="Timestamp format"
+        v-model="config.options.appearance_chat_timestamps_format"
+        :disabled="!config.options.appearance_chat_timestamps_enabled"
+      />
       <Switch reversed accent label="Smooth scroll" hint="Scrolling mode for when chat auto-scrolls" v-model="config.options.appearance_chat_smooth_scroll" />
-      <Switch reversed accent label="Show embeds" hint="Display embedded content from various links like Spotify, YouTube etc." v-model="config.options.appearance_chat_embed_enabled" />
+      <Switch
+        reversed
+        accent
+        label="Show embeds"
+        hint="Display embedded content from various links like Spotify, YouTube etc."
+        v-model="config.options.appearance_chat_embed_enabled"
+      />
       <Divider />
       <Flex column :gap="0">
         <label for="chat-width-input" class="vui-label">Media max height</label>
@@ -96,15 +111,31 @@ const safeguardedKeywords = computed({
           <span>{{ safeguardedWidth }}%</span>
         </Flex>
       </Flex>
-      <Switch reversed accent label="Center chat" hint="If width is other than 100%, the chat will be in the center of the chat window" v-model="config.options.appearance_chat_center_chat" />
+      <Switch
+        reversed
+        accent
+        label="Center chat"
+        hint="If width is other than 100%, the chat will be in the center of the chat window"
+        v-model="config.options.appearance_chat_center_chat"
+      />
       <div class="settings-chat-indicator">
         <div class="width-indicator">
-          <div class="width-indicator chat" :class="{ center: config.options.appearance_chat_center_chat }" :style="{ width: config.options.appearance_chat_width + '%' }">
+          <div
+            class="width-indicator chat"
+            :class="{ center: config.options.appearance_chat_center_chat }"
+            :style="{ width: config.options.appearance_chat_width + '%' }"
+          >
             <span>{{ config.options.appearance_chat_width + "%" }}</span>
           </div>
         </div>
       </div>
-      <Input label="Keywords" placeholder="Dog, Dawg, Chips..." expand hint="Comma separated list of words that'll be highlighted when they appear in chat" v-model.lazy="safeguardedKeywords" />
+      <Input
+        label="Keywords"
+        placeholder="Dog, Dawg, Chips..."
+        expand
+        hint="Comma separated list of words that'll be highlighted when they appear in chat"
+        v-model.lazy="safeguardedKeywords"
+      />
     </section>
     <section class="settings-section">
       <h3>Shortcuts</h3>
