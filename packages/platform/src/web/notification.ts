@@ -14,7 +14,7 @@ export function createNotificationPort(): NotificationPort {
         return null
       }
 
-      void new Notification(title, { body, icon })
+      new Notification(title, { body, icon })
     },
   }
 }
