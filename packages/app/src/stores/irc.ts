@@ -52,7 +52,6 @@ export const useIrcStore = defineStore("irc", () => {
 
     return serversWithChannels.value.map((server) => {
       return {
-        // oxlint-disable-next-line typescript/no-misused-spread
         ...server,
         groupedChannels: {
           joined: server.groupedChannels.joined.filter((channel) => searchString(channel.metadata.name, search)),
@@ -64,6 +63,16 @@ export const useIrcStore = defineStore("irc", () => {
 
   /**
    * Initializes empty server datasets and fetches available (unjoined channels)
+   *
+   * TODO: Sessions are lost on page reload, because the web core keeps
+   * connections in memory only. Once the rust backend persists servers & joined
+   * channels and restores them in `initialize_orbit`, this needs to handle
+   * already-connected servers:
+   * - Populate `joined` (and `serverMessages` backlog) from `server.channels`
+   *   instead of starting with an empty list
+   * - Skip `serverSignInAnonymous` when the connection is already registered
+   *   (aka `server.me` is set)
+   * - Decide where nick/account name live for reconnects (rust or user store)
    */
   async function initializeServer(server: Server) {
     serverData.value.set(server.id, server)
@@ -255,6 +264,7 @@ export const useIrcStore = defineStore("irc", () => {
     getServerChannel,
     requestScrollback,
     serverChannels,
+    serverMessages,
 
     // Servers containing channels list & filtering
     serversWithChannels,
