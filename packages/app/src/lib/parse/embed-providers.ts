@@ -25,7 +25,10 @@ type Built = Omit<Embed, "provider"> | null
 type Provider = {
   name: string
   re: RegExp
-} & ({ build: (match: RegExpMatchArray, url: URL, opts: EmbedOptions) => Built } | { resolve: (match: RegExpMatchArray, url: URL, opts: EmbedOptions) => Promise<Built> })
+} & (
+  | { build: (match: RegExpMatchArray, url: URL, opts: EmbedOptions) => Built }
+  | { resolve: (match: RegExpMatchArray, url: URL, opts: EmbedOptions) => Promise<Built> }
+)
 
 const VIDEO = "16 / 9"
 const PORTRAIT = "9 / 16"
@@ -101,7 +104,9 @@ export const providers: Provider[] = [
       const clip = clipHostSlug ?? channelClipSlug
 
       return {
-        src: clip ? `https://clips.twitch.tv/embed?clip=${clip}&${parent}` : `https://player.twitch.tv/?${video ? `video=v${video}` : `channel=${channel}`}&${parent}`,
+        src: clip
+          ? `https://clips.twitch.tv/embed?clip=${clip}&${parent}`
+          : `https://player.twitch.tv/?${video ? `video=v${video}` : `channel=${channel}`}&${parent}`,
         aspectRatio: VIDEO,
       }
     },
@@ -184,7 +189,9 @@ export const providers: Provider[] = [
     resolve: async ([, actor, rkey]) => {
       let did = actor!
       if (!did.startsWith("did:")) {
-        const res = await fetch(`https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=${encodeURIComponent(did)}`, { signal: AbortSignal.timeout(FETCH_TIMEOUT) })
+        const res = await fetch(`https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=${encodeURIComponent(did)}`, {
+          signal: AbortSignal.timeout(FETCH_TIMEOUT),
+        })
         if (!res.ok) {
           console.error(`Bluesky handle lookup failed for ${did}: ${res.status}`)
           return null
