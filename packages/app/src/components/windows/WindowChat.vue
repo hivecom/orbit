@@ -341,7 +341,7 @@ const showUserList = ref(false)
                 </td>
                 <td class="msg-username user-color" :style="getUserColorStyle(message.metadata.user)">{{ message.metadata.user }}</td>
                 <td class="msg-content" :class="{ status: message.metadata.message_type !== 'Privmsg' }">
-                  <ChatParsedMessage v-if="message.metadata.message_type === 'Privmsg'" @reply="beginReply(message)" :message="message" :channel :server />
+                  <ChatParsedMessage v-if="message.metadata.message_type === 'Privmsg'" @reply="beginReply(message)" :message :channel :server />
                   <template v-else-if="message.metadata.message_type === 'Join'"> joined </template>
                   <template v-else-if="message.metadata.message_type === 'Part'"> left </template>
                   <template v-else> quit </template>
