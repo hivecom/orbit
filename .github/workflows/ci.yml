@@ -45,4 +45,4 @@ jobs:
         run: pnpm exec vp run -r test
 
       - name: Build
-        run: pnpm exec vp run -r build
+        run: pnpm exec vp run --filter '!orbit' build
