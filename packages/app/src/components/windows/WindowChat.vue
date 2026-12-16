@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { type WindowAndLocation, type WindowChat } from "../../lib/windows"
-import { useIrcStore, type ServerWithGroupedChannels } from "../../stores/irc"
+import { useIrcStore } from "../../stores/irc"
 import Composer from "../shared/composer/Composer.vue"
 import { Accordion, Avatar, Button, DropdownItem, Flex, Grid, Tooltip } from "@dolanske/vui"
 import { computed, nextTick, onActivated, onDeactivated, onMounted, ref, useTemplateRef, watch } from "vue"
@@ -14,7 +14,7 @@ import { getUserColorStyle } from "../../lib/color.ts"
 import ChatUserList from "../shared/user/ChatUserList.vue"
 import { useUserStore } from "../../stores/user.ts"
 import ChatParsedMessage from "../shared/chat/ChatParsedMessage.vue"
-import type { Channel, Message } from "core/types"
+import type { Message } from "core/types"
 import type { Reply } from "../../types/ui.ts"
 import ComposerReply from "../shared/composer/ComposerReply.vue"
 
