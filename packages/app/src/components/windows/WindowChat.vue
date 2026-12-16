@@ -34,8 +34,8 @@ const messages = computed(() => {
 })
 
 // Channel related information
-const channel = computed(() => irc.getServerChannel(props.serverId, props.channelId) as Channel)
-const server = computed(() => irc.getServerWithChannels(props.serverId) as ServerWithGroupedChannels)
+const channel = computed(() => irc.getServerChannel(props.serverId, props.channelId))
+const server = computed(() => irc.getServerWithChannels(props.serverId))
 
 // Send a message & handle scroll
 const reply = ref<Reply | null>(null)
@@ -294,7 +294,7 @@ const showUserList = ref(false)
         </Button>
 
         <div class="o-table-scroll-container" ref="chatScrollContainer">
-          <table class="o-msg-table">
+          <table class="o-msg-table" v-if="server && channel">
             <!-- TODO: expand memo when reactions come in - anything that can dynamically update a message should be here -->
             <!-- v-memo="[message.text?.edited]" -->
             <template v-for="message in messages" :key="message.metadata.msgid">
