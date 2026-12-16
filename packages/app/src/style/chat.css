@@ -2,6 +2,7 @@
 .o-chat-a {
   text-decoration: underline;
   cursor: pointer;
+  color: var(--color-accent);
 
   &:hover {
     text-decoration: none;

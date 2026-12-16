@@ -54,31 +54,27 @@ async function leave(channelId: string) {
         <DropdownItem :inert="loading" @click="join(server.id, item.metadata.name)">
           {{ item.metadata.name }}
         </DropdownItem>
-        <template #menu="{ close: closeMenu }">
-          <Flex class="p-xxs" :gap="0" column @click="closeMenu">
-            <DropdownItem size="s" @click="join(server.id, item.metadata.name)">Open</DropdownItem>
-            <DropdownItem size="s" @click="join(server.id, item.metadata.name, { split: true })">Open in split view</DropdownItem>
-            <Divider class="my-xxs w-100" />
-            <template v-if="windowsCount > 1 && findById({ channelId: item.metadata.name })">
-              <DropdownItem size="s" @click="closeWindow(findById({ channelId: item.metadata.name })!.location)">Close</DropdownItem>
-            </template>
-            <DropdownItem :disabled="leavingLoading === item.metadata.name" size="s" @click="leave(item.metadata.name)">Leave</DropdownItem>
-          </Flex>
+        <template #menu>
+          <DropdownItem size="s" @click="join(server.id, item.metadata.name)">Open</DropdownItem>
+          <DropdownItem size="s" @click="join(server.id, item.metadata.name, { split: true })">Open in split view</DropdownItem>
+          <Divider />
+          <template v-if="windowsCount > 1 && findById({ channelId: item.metadata.name })">
+            <DropdownItem size="s" @click="closeWindow(findById({ channelId: item.metadata.name })!.location)">Close</DropdownItem>
+          </template>
+          <DropdownItem :disabled="leavingLoading === item.metadata.name" size="s" @click="leave(item.metadata.name)">Leave</DropdownItem>
         </template>
       </ContextMenu>
       <ContextMenu v-for="item in server.groupedChannels.available" :key="item.name">
         <DropdownItem class="lighter" :inert="loading" @click="join(server.id, item.name)">
           {{ item.name }}
         </DropdownItem>
-        <template #menu="{ close: closeMenu }">
-          <Flex class="p-xxs" :gap="0" column @click="closeMenu">
-            <DropdownItem size="s" @click="join(server.id, item.name)">Join</DropdownItem>
-            <DropdownItem size="s" @click="join(server.id, item.name, { split: true })">Join in split view</DropdownItem>
-            <template v-if="windowsCount > 1 && findById({ channelId: item.name })">
-              <Divider class="my-xxs" />
-              <DropdownItem size="s" @click="closeWindow(findById({ channelId: item.name })!.location)">Close</DropdownItem>
-            </template>
-          </Flex>
+        <template #menu>
+          <DropdownItem size="s" @click="join(server.id, item.name)">Join</DropdownItem>
+          <DropdownItem size="s" @click="join(server.id, item.name, { split: true })">Join in split view</DropdownItem>
+          <template v-if="windowsCount > 1 && findById({ channelId: item.name })">
+            <Divider />
+            <DropdownItem size="s" @click="closeWindow(findById({ channelId: item.name })!.location)">Close</DropdownItem>
+          </template>
         </template>
       </ContextMenu>
     </div>

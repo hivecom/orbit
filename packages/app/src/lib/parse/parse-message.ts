@@ -4,7 +4,7 @@ import ChatAudio from "../../components/shared/chat/ChatAudio.vue"
 import ChatVideo from "../../components/shared/chat/ChatVideo.vue"
 import ChatExternalLink from "../../components/shared/chat/ChatExternalLink.vue"
 import ChatMention from "../../components/shared/chat/ChatMention.vue"
-import type { Channel } from "core/types"
+import type { Channel, Message } from "core/types"
 import { useUserStore } from "../../stores/user.ts"
 import type { ServerWithGroupedChannels } from "../../stores/irc.ts"
 import ChatChannel from "../../components/shared/chat/ChatChannel.vue"
@@ -24,6 +24,7 @@ interface RuleContext {
   galleryId: string
   channel: Channel
   server: ServerWithGroupedChannels
+  message: Message
 }
 
 interface Rule {
@@ -34,7 +35,7 @@ interface Rule {
 const rules: Rule[] = [
   {
     pattern: /(?<!["'=])\bhttps?:\/\/[^\s<>"'`]+(?<![.,;:!?)\]}'"])/gi,
-    render: (match, { galleryId }) => parseUrlNode(match[0], galleryId),
+    render: (match, { galleryId, message }) => parseUrlNode(match[0], galleryId, message.metadata.msgid),
   },
   {
     pattern: /(?<![\w@])@[a-z0-9_]{2,32}\b/gi,
@@ -63,7 +64,10 @@ interface Hit {
 }
 
 // Splits string into either plain text nodes or parsed vue components
-function splitAndAssignComponents(text: string, server: ServerWithGroupedChannels, channel: Channel): Child[] {
+function splitAndAssignComponents(message: Message, server: ServerWithGroupedChannels, channel: Channel): Child[] {
+  // We've done a check in a method above this one - content is assured
+  const text = message.text!.content
+
   const ctx: RuleContext = {
     // Create an id for all images within a single message. Now, when gallery
     // modal is open, we can collect the images (1-n <img> elements) and get their
@@ -71,6 +75,7 @@ function splitAndAssignComponents(text: string, server: ServerWithGroupedChannel
     galleryId: useId(),
     channel,
     server,
+    message,
   }
 
   // Collect highlight keywords
@@ -123,10 +128,9 @@ function splitAndAssignComponents(text: string, server: ServerWithGroupedChannel
 
 // Sanitizes the message. Return it as a node hierarchy that is then walked and
 // parsed based on if the node is just text node or not
-export function parseMessage(text: string | null, server: ServerWithGroupedChannels, channel: Channel): Child[] {
-  if (!text || text.trim().length === 0) return []
-
-  return splitAndAssignComponents(text, server, channel)
+export function parseMessage(message: Message, server: ServerWithGroupedChannels, channel: Channel): Child[] {
+  if (!message.text || message.text.content.trim().length === 0) return []
+  return splitAndAssignComponents(message, server, channel)
 }
 
 /**
@@ -140,7 +144,7 @@ const RGX_AUDIO = /[./](mp3|wav|ogg|oga|opus|flac|m4a|aac|weba)(?:[?#].*)?$/i
 
 // Converts URL into components based on the file extension. If links pass
 // through, they're checked against a list of general embed providers
-function parseUrlNode(url: string, galleryId: string): Child {
+function parseUrlNode(url: string, galleryId: string, msgid: string): Child {
   if (RGX_IMAGE.test(url)) {
     // Append a gallery id to all images within a gallery
     return h(ChatImage, { src: url, "data-gallery-id": galleryId })
@@ -159,7 +163,7 @@ function parseUrlNode(url: string, galleryId: string): Child {
   const config = useConfigStore()
 
   if (embed && config.options.appearance_chat_embed_enabled) {
-    return h(ChatEmbed, { url, embed })
+    return h(ChatEmbed, { url, embed, msgid })
   }
 
   // Default back to <a /> if link was not caught or doesn't have a custom

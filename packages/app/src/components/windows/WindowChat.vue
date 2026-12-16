@@ -341,13 +341,7 @@ const showUserList = ref(false)
                 </td>
                 <td class="msg-username user-color" :style="getUserColorStyle(message.metadata.user)">{{ message.metadata.user }}</td>
                 <td class="msg-content" :class="{ status: message.metadata.message_type !== 'Privmsg' }">
-                  <ChatParsedMessage
-                    v-if="message.metadata.message_type === 'Privmsg'"
-                    @reply="beginReply(message)"
-                    :content="message.text!.content"
-                    :channel
-                    :server
-                  />
+                  <ChatParsedMessage v-if="message.metadata.message_type === 'Privmsg'" @reply="beginReply(message)" :message="message" :channel :server />
                   <template v-else-if="message.metadata.message_type === 'Join'"> joined </template>
                   <template v-else-if="message.metadata.message_type === 'Part'"> left </template>
                   <template v-else> quit </template>
@@ -478,8 +472,9 @@ const showUserList = ref(false)
           .msg-date-splitter {
             td {
               text-align: center;
-              color: var(--color-text-lightest);
+              color: var(--color-text-lighter);
               position: relative;
+              padding-block: var(--space-xs);
 
               svg {
                 position: absolute;
@@ -518,7 +513,7 @@ const showUserList = ref(false)
 
           .msg-reply {
             td {
-              padding-left: var(--space-xs);
+              padding-left: 0;
 
               svg,
               span,
@@ -562,7 +557,7 @@ const showUserList = ref(false)
           td {
             font-family: var(--font-mono);
             padding-inline: var(--space-xxxs);
-            padding-block: var(--space-xxs);
+            padding-block: var(--space-xxxs);
             min-width: unset;
             border-radius: 0 !important;
             border-left: none;
