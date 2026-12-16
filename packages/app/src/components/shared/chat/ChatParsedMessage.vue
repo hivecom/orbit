@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { computed, defineComponent } from "vue"
+import { computed, defineComponent, type PropType } from "vue"
 import { parseMessage } from "../../../lib/parse/parse-message"
-import type { Channel } from "core/types"
+import type { Channel, Message } from "core/types"
 import type { ServerWithGroupedChannels } from "../../../stores/irc"
 import { ContextMenu, DropdownItem } from "@dolanske/vui"
 import { useClipboard } from "@vueuse/core"
 
 interface Props {
-  content: string
+  message: Message
   channel: Channel
   server: ServerWithGroupedChannels
 }
@@ -15,9 +15,9 @@ interface Props {
 const props = defineProps<Props>()
 
 const comp = defineComponent({
-  props: { content: String, channel: {}, server: {} },
-  setup({ content, channel, server }: Props) {
-    const result = computed(() => parseMessage(content, server, channel))
+  props: { message: Object as PropType<Message>, channel: Object as PropType<Channel>, server: Object as PropType<ServerWithGroupedChannels> },
+  setup({ message, channel, server }: Props) {
+    const result = computed(() => parseMessage(message, server, channel))
     return () => result.value
   },
 })
@@ -31,7 +31,7 @@ const { copy } = useClipboard()
 
 <template>
   <ContextMenu>
-    <component :is="comp" :content="props.content" :server="props.server" :channel="props.channel"></component>
+    <component :is="comp" :message="props.message" :server="props.server" :channel="props.channel"></component>
     <template #menu>
       <DropdownItem size="s" @click="emit('reply')">
         <template #icon>
@@ -39,7 +39,7 @@ const { copy } = useClipboard()
         </template>
         Reply
       </DropdownItem>
-      <DropdownItem size="s" @click="copy(props.content)">
+      <DropdownItem size="s" @click="copy(props.message.text?.content ?? '')">
         <template #icon>
           <i-solar-copy-linear />
         </template>

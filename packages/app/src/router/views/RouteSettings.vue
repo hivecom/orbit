@@ -5,11 +5,11 @@ import { computed } from "vue"
 import { useRouter } from "vue-router"
 import { capitalize } from "../../lib/format"
 
-// TODO: show actual value next to sliders (woul be nice seeing min and max as steps in slider)
-
 // TODO: header + back button float & search
 
-// TODO: better chat layout example (including image size etc)
+// TODO: refactor value indicator for chat. Unify the media max height, chat
+// width, center chat and add "vertical density" and mode (irc, modern, third
+// option? pord?) and have the indicator display all of these settings
 
 const config = useConfigStore()
 const router = useRouter()

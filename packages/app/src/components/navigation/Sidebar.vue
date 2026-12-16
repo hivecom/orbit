@@ -176,6 +176,7 @@ const filteredServers = computed(() => irc.filterServersWithChannels(search.valu
   }
 
   .vui-sidebar-content-wrap {
+    padding: var(--space-xs);
     padding-right: 0 !important;
     overflow: unset !important;
   }

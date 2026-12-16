@@ -75,20 +75,21 @@ export const providers: Provider[] = [
     re: /^tiktok\.com\/(?:@[\w.-]+\/video\/|player\/v1\/|embed\/(?:v2\/)?)(\d+)/,
     build: ([, id]) => getTikTokEmbed(id!),
   },
+  // NOTE: These never worked
   // Short links (vm.tiktok.com/xxx, vt.tiktok.com/xxx, tiktok.com/t/xxx) are
   // redirects, which can't be followed cross-origin. TikTok's oEmbed accepts
   // them and allows CORS, so use it to get the video id
-  {
-    name: "tiktok",
-    re: /^(?:(?:vm|vt)\.tiktok\.com|tiktok\.com\/t)\/\w+/,
-    resolve: async (_m, url) => {
-      const res = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url.href)}`, { signal: AbortSignal.timeout(FETCH_TIMEOUT) })
-      if (!res.ok) return null
-      const { embed_product_id: id } = (await res.json()) as { embed_product_id?: string }
-      console.log(id)
-      return id && /^\d+$/.test(id) ? getTikTokEmbed(id) : null
-    },
-  },
+  // {
+  //   name: "tiktok",
+  //   re: /^(?:(?:vm|vt)\.tiktok\.com|tiktok\.com\/t)\/\w+/,
+  //   resolve: async (_m, url) => {
+  //     const res = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url.href)}`, { signal: AbortSignal.timeout(FETCH_TIMEOUT) })
+  //     if (!res.ok) return null
+  //     const { embed_product_id: id } = (await res.json()) as { embed_product_id?: string }
+  //     console.log(id)
+  //     return id && /^\d+$/.test(id) ? getTikTokEmbed(id) : null
+  //   },
+  // },
   {
     name: "twitch",
     re: /^(?:clips\.twitch\.tv\/([\w-]+)|twitch\.tv\/(?:\w+\/clip\/([\w-]+)|videos\/(\d+)|(\w+)\/?(?:\?|$)))/,

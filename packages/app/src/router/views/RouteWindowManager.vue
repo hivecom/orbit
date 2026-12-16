@@ -99,10 +99,10 @@ watch(focusedWindow, (window) => {
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
-  gap: var(--space-s);
+  gap: var(--space-xs);
   width: 100%;
   height: 100%;
-  padding: var(--space-s);
+  padding: var(--space-xs);
 
   .wm-f {
     grid-area: 1 / 1 / 3 / 3;
