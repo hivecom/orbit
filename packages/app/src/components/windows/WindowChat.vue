@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { type WindowAndLocation, type WindowChat } from "../../lib/windows"
-import { useIrcStore, type ServerWithGroupedChannels } from "../../stores/irc"
+import { useIrcStore } from "../../stores/irc"
 import Composer from "../shared/composer/Composer.vue"
 import { Accordion, Avatar, Button, DropdownItem, Flex, Grid, Tooltip } from "@dolanske/vui"
 import { computed, nextTick, onActivated, onDeactivated, onMounted, ref, useTemplateRef, watch } from "vue"
@@ -14,7 +14,7 @@ import { getUserColorStyle } from "../../lib/color.ts"
 import ChatUserList from "../shared/user/ChatUserList.vue"
 import { useUserStore } from "../../stores/user.ts"
 import ChatParsedMessage from "../shared/chat/ChatParsedMessage.vue"
-import type { Channel, Message } from "core/types"
+import type { Message } from "core/types"
 import type { Reply } from "../../types/ui.ts"
 import ComposerReply from "../shared/composer/ComposerReply.vue"
 
@@ -34,8 +34,8 @@ const messages = computed(() => {
 })
 
 // Channel related information
-const channel = computed(() => irc.getServerChannel(props.serverId, props.channelId) as Channel)
-const server = computed(() => irc.getServerWithChannels(props.serverId) as ServerWithGroupedChannels)
+const channel = computed(() => irc.getServerChannel(props.serverId, props.channelId))
+const server = computed(() => irc.getServerWithChannels(props.serverId))
 
 // Send a message & handle scroll
 const reply = ref<Reply | null>(null)
@@ -294,7 +294,7 @@ const showUserList = ref(false)
         </Button>
 
         <div class="o-table-scroll-container" ref="chatScrollContainer">
-          <table class="o-msg-table">
+          <table class="o-msg-table" v-if="server && channel">
             <!-- TODO: expand memo when reactions come in - anything that can dynamically update a message should be here -->
             <!-- v-memo="[message.text?.edited]" -->
             <template v-for="message in messages" :key="message.metadata.msgid">

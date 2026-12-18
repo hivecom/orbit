@@ -16,8 +16,8 @@ const props = defineProps<Props>()
 
 const comp = defineComponent({
   props: { message: Object as PropType<Message>, channel: Object as PropType<Channel>, server: Object as PropType<ServerWithGroupedChannels> },
-  setup({ message, channel, server }: Props) {
-    const result = computed(() => parseMessage(message, server, channel))
+  setup(props: Props) {
+    const result = computed(() => parseMessage(props.message, props.server, props.channel))
     return () => result.value
   },
 })

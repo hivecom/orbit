@@ -1,4 +1,4 @@
-import { h, ref, useId, type VNode } from "vue"
+import { h, ref, type VNode } from "vue"
 import ChatImage from "../../components/shared/chat/ChatImage.vue"
 import ChatAudio from "../../components/shared/chat/ChatAudio.vue"
 import ChatVideo from "../../components/shared/chat/ChatVideo.vue"
@@ -71,8 +71,8 @@ function splitAndAssignComponents(message: Message, server: ServerWithGroupedCha
   const ctx: RuleContext = {
     // Create an id for all images within a single message. Now, when gallery
     // modal is open, we can collect the images (1-n <img> elements) and get their
-    // src to create a gallery
-    galleryId: useId(),
+    // src to allow quick browsing of all of them
+    galleryId: Math.random().toString(),
     channel,
     server,
     message,
